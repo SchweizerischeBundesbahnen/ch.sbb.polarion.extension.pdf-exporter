@@ -1305,7 +1305,9 @@ public class HtmlProcessor {
 
         Elements enums = document.select("span.polarion-JSEnumOption");
         for (Element enumElement : enums) {
-            String replacementString = localizationMap.get(enumElement.text());
+            // jsoup 1.23 puts a space for an <img> into text(), so the label is read from the text nodes only
+            String label = enumElement.wholeText().replaceAll("\\s+", " ").trim();
+            String replacementString = localizationMap.get(label);
             if (!StringUtils.isEmptyTrimmed(replacementString)) {
                 replaceEnumLabel(enumElement, replacementString);
             }
