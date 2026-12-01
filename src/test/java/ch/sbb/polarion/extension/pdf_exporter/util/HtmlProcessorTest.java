@@ -1840,7 +1840,10 @@ class HtmlProcessorTest {
                 Arguments.of("<pd4ml:toc numlen=\"4\">", "<pd4ml:toc numlen=\"4\"></pd4ml:toc>"),
                 // Already closed tags should NOT get duplicate closing tag
                 Arguments.of("<pd4ml:toc></pd4ml:toc>", "<pd4ml:toc></pd4ml:toc>"),
-                Arguments.of("<pd4ml:toc numlen=\"4\"></pd4ml:toc>", "<pd4ml:toc numlen=\"4\"></pd4ml:toc>")
+                Arguments.of("<pd4ml:toc numlen=\"4\"></pd4ml:toc>", "<pd4ml:toc numlen=\"4\"></pd4ml:toc>"),
+                // The anchor which Polarion 2612 renders for the TOC macro becomes the TOC placeholder
+                Arguments.of("<h1>Table of contents</h1><p><a name=\"polarion-toc\"></a></p><h1>Heading</h1>",
+                        "<h1>Table of contents</h1><pd4ml:toc numlen=\"4\"></pd4ml:toc><br/><h1>Heading</h1>")
         );
     }
 
