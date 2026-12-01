@@ -46,7 +46,7 @@
     <properties>
         <pdfbox.version>3.0.8</pdfbox.version>
         <okapi.xliff.version>1.48.0</okapi.xliff.version>
-        <flying-saucer.version>10.7.0</flying-saucer.version>
+        <flying-saucer.version>10.8.0</flying-saucer.version>
         <!-- 1.8.0 reads markdown2html.skip, which the performance profile sets; the generic parent pins 1.7.1 -->
         <markdown2html-maven-plugin.version>1.8.0</markdown2html-maven-plugin.version>
 
@@ -64,8 +64,8 @@
              containing a forbidden package prefix, and "javax.annotation.processing" contains
              "javax.annotation" - so the extension jar counts as one incompatible file and Polarion
              refuses to start. See renovate.json. -->
-        <tika.version>3.3.3</tika.version>
-        <ph-css.version>8.4.0</ph-css.version>
+        <tika.version>3.4.0</tika.version>
+        <ph-css.version>8.4.1</ph-css.version>
         <commons-text.version>1.15.0</commons-text.version>
         <verapdf.version>1.30.4</verapdf.version>
         <rhino.version>1.9.2</rhino.version>
