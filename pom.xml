@@ -5,7 +5,7 @@
     <parent>
         <groupId>ch.sbb.polarion.extensions</groupId>
         <artifactId>ch.sbb.polarion.extension.generic</artifactId>
-        <version>16.5.0</version>
+        <version>16.6.0</version>
     </parent>
 
     <artifactId>ch.sbb.polarion.extension.pdf-exporter</artifactId>
@@ -42,6 +42,24 @@
         <system>GitHub</system>
         <url>https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues</url>
     </issueManagement>
+
+    <!-- Public, no credentials: generic (the parent POM) and the open-source extensions.
+         Maven reads it for the parent as well, so no settings.xml entry is needed. -->
+    <repositories>
+        <repository>
+            <id>polarion-opensource</id>
+            <name>sbb.jfrog.io/artifactory/polarion-opensource-mvn</name>
+            <url>https://sbb.jfrog.io/artifactory/polarion-opensource-mvn</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>never</updatePolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+            </snapshots>
+        </repository>
+    </repositories>
 
     <properties>
         <pdfbox.version>3.0.8</pdfbox.version>
