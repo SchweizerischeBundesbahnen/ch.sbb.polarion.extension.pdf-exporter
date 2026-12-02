@@ -5,7 +5,7 @@
     <parent>
         <groupId>ch.sbb.polarion.extensions</groupId>
         <artifactId>ch.sbb.polarion.extension.generic</artifactId>
-        <version>16.5.0</version>
+        <version>16.6.0</version>
     </parent>
 
     <artifactId>ch.sbb.polarion.extension.pdf-exporter</artifactId>
@@ -43,6 +43,24 @@
         <url>https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues</url>
     </issueManagement>
 
+    <!-- Public, no credentials: generic (the parent POM) and the open-source extensions.
+         Maven reads it for the parent as well, so no settings.xml entry is needed. -->
+    <repositories>
+        <repository>
+            <id>polarion-opensource</id>
+            <name>sbb.jfrog.io/artifactory/polarion-opensource-mvn</name>
+            <url>https://sbb.jfrog.io/artifactory/polarion-opensource-mvn</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>never</updatePolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+            </snapshots>
+        </repository>
+    </repositories>
+
     <properties>
         <pdfbox.version>3.0.8</pdfbox.version>
         <okapi.xliff.version>1.48.0</okapi.xliff.version>
@@ -56,7 +74,7 @@
         <slf4j.version>2.0.20</slf4j.version>
         <testcontainers.version>2.0.5</testcontainers.version>
 
-        <awaitility.version>4.3.0</awaitility.version>
+        <awaitility.version>4.4.0</awaitility.version>
         <!-- Hold at 3.x: tika-core 4.0.0 ships the compile-time processor
              org/apache/tika/annotation/TikaComponentProcessor.class and an OSGi manifest exporting
              org.apache.tika.annotation with uses:="javax.annotation.processing,...". Polarion 2606's

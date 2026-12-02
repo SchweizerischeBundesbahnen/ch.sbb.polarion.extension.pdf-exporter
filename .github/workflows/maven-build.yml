@@ -31,7 +31,7 @@ jobs:
       WEASYPRINT_SERVICE_URL: http://localhost:9080
     steps:
       - name: 📄 Checkout the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0  # Sonar needs full history
           persist-credentials: false
@@ -49,7 +49,8 @@ jobs:
       - name: 📝 Extract project metadata
         id: project_metadata
         run: |
-          VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
+          # The settings file lists the repository that serves the generic parent POM
+          VERSION=$(mvn --batch-mode -s "${SETTINGS_XML}" help:evaluate -Dexpression=project.version -q -DforceStdout)
           # Check if it is a release
           if [[ ! "${VERSION}" =~ -SNAPSHOT$ ]]; then
             IS_RELEASE=true
@@ -108,65 +109,24 @@ jobs:
             target/*.pom
           retention-days: 1
           if-no-files-found: error
-  # Deploy releases to Maven Central from main and LTS branches (release-v*)
-  # See RELEASE.md for LTS branch documentation
-  deploy-maven-central:
-    needs: build
-    if: ${{ needs.build.outputs.is_release == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v')) }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    env:
-      COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_USERNAME: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_USERNAME }}
-      COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_TOKEN: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_TOKEN }}
-      COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE }}
-      # The deploy rebuilds the project, and the Maven cache does not always spare it the Polarion artifacts of JFrog
-      IO_JFROG_SBB_POLARION_TOKEN: ${{ secrets.IO_JFROG_SBB_POLARION_TOKEN }}
-      GITHUB_TOKEN: ${{ github.token }}  # Providing this prevents reaching the GitHub request limits
-    steps:
-      - name: 📄 Checkout the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
-        with:
-          fetch-depth: 1
-          persist-credentials: false
-      - name: 🧱 Set up JDK and Maven with cache
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
-        with:
-          distribution: ${{ env.JAVA_DISTRIBUTION }}
-          java-version: ${{ env.JAVA_VERSION }}
-          cache: maven
-          gpg-private-key: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PRIVATE_KEY }}
-      - name: 📦 Deploy to Maven Central
-        # This cannot be implemented using deploy:deploy-file
-        # The central-publishing-maven-plugin must be used instead due to specific deployment requirements
-        # Additionally, timeouts are set to 1 hour to avoid issues with the connection to Sonatype Central during deployment
-        run: |
-          mvn --version
-          mvn --batch-mode -s "${SETTINGS_XML}" clean deploy \
-            -Dmaven.test.skip=true \
-            -DskipJsTests=true \
-            -P gpg-sign \
-            -P central-publishing \
-            -Dcentral.timeout=3600 \
-            -Dmaven.wagon.http.connectionTimeout=3600000 \
-            -Dmaven.wagon.http.readTimeout=3600000 \
-            -Dcentral-publishing-maven-plugin.autoPublish=${{ github.event.repository.visibility == 'public' }}
-  # Publish to JFrog Artifactory (sbb.jfrog.io/artifactory/polarion-mvn).
-  # SNAPSHOTs from main always; releases only when the repo is private (public
-  # releases go to Maven Central, see deploy-maven-central). Reuses the artifact
-  # built by the build job via deploy:deploy-file (no rebuild).
+  # Deploy SNAPSHOTs and releases built on main and release-v* LTS branches, GPG-signed:
+  # public repositories to sbb.jfrog.io/artifactory/polarion-opensource-mvn (anonymous
+  # read), private repositories to sbb.jfrog.io/artifactory/polarion-mvn.
+  # Reuses the artifacts built by the build job (no rebuild).
   deploy-jfrog-io:
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' || (needs.build.outputs.is_release == 'true' && startsWith(github.ref, 'refs/heads/release-v')) }}
+    if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
     env:
       IO_JFROG_SBB_POLARION_TOKEN: ${{ secrets.IO_JFROG_SBB_POLARION_TOKEN }}
       PROJECT_VERSION: ${{ needs.build.outputs.project_version }}
+      IS_PUBLIC: ${{ github.event.repository.visibility == 'public' }}
+      COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE }}
     steps:
       - name: 📄 Checkout the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -182,20 +142,26 @@ jobs:
           distribution: ${{ env.JAVA_DISTRIBUTION }}
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+          gpg-private-key: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PRIVATE_KEY }}
       - name: 📦 Deploy to JFrog Artifactory
-        # SNAPSHOTs always; releases only when the repo is private (public releases
-        # go to Maven Central). Main JAR + POM only — sources/javadoc are produced
-        # only for Maven Central releases.
-        if: ${{ needs.build.outputs.is_release == 'false' || github.event.repository.visibility == 'private' }}
+        # Main JAR, sources JAR, javadoc JAR and POM, each with its .asc signature
         run: |
+          if [ "${IS_PUBLIC}" = "true" ]; then
+            repository=polarion-opensource-mvn
+          else
+            repository=polarion-mvn
+          fi
           jar=(target/*-"${PROJECT_VERSION}".jar)
-          mvn --batch-mode -s "${SETTINGS_XML}" deploy:deploy-file \
+          sources=(target/*-"${PROJECT_VERSION}"-sources.jar)
+          javadoc=(target/*-"${PROJECT_VERSION}"-javadoc.jar)
+          mvn --batch-mode -s "${SETTINGS_XML}" gpg:sign-and-deploy-file \
             -DrepositoryId=jfrog_io \
-            -Durl=https://sbb.jfrog.io/artifactory/polarion-mvn \
+            -Durl="https://sbb.jfrog.io/artifactory/${repository}" \
             -DpomFile=pom.xml \
-            -Dfile="${jar[0]}"
-  # Attach the built JAR to the GitHub Release page. Releases are published to Maven
-  # Central (public repos) or JFrog Artifactory (private repos); SNAPSHOTs go to JFrog.
+            -Dfile="${jar[0]}" \
+            -Dsources="${sources[0]}" \
+            -Djavadoc="${javadoc[0]}"
+  # Attach the built JAR to the GitHub Release page
   upload-release-assets:
     needs: build
     if: ${{ needs.build.outputs.is_release == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v')) }}
@@ -207,7 +173,7 @@ jobs:
       PROJECT_VERSION: ${{ needs.build.outputs.project_version }}
     steps:
       - name: 📄 Checkout the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
