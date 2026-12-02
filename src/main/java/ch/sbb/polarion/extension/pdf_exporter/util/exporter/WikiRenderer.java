@@ -28,7 +28,7 @@ public class WikiRenderer {
         context.setURLFactory(new XWikiServletURLFactory(url, null, null));
 
         //it would be great to find a less hacky solution
-        XWiki xwiki = new XWiki(new XWikiConfig(getXWikiConfigPath(XWiki.class.getProtectionDomain().getCodeSource().getLocation().getPath())), context);
+        XWiki xwiki = new XWiki(new XWikiConfig(getXWikiConfigPath(Path.of(XWiki.class.getProtectionDomain().getCodeSource().getLocation().toURI()))), context);
         context.setWiki(xwiki);
 
         XWikiDocument doc = new XWikiDocument();
@@ -48,7 +48,7 @@ public class WikiRenderer {
      * XWiki classes come in {@code WEB-INF/lib} of the wiki plugin, and {@code xwiki.cfg} lies in {@code WEB-INF}.
      */
     @VisibleForTesting
-    static @NotNull String getXWikiConfigPath(@NotNull String xwikiJarPath) {
-        return Path.of(xwikiJarPath).getParent().resolveSibling("xwiki.cfg").toString();
+    static @NotNull String getXWikiConfigPath(@NotNull Path xwikiJar) {
+        return xwikiJar.getParent().resolveSibling("xwiki.cfg").toString();
     }
 }
