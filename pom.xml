@@ -56,7 +56,7 @@
         <slf4j.version>2.0.20</slf4j.version>
         <testcontainers.version>2.0.5</testcontainers.version>
 
-        <awaitility.version>4.3.0</awaitility.version>
+        <awaitility.version>4.4.0</awaitility.version>
         <!-- Hold at 3.x: tika-core 4.0.0 ships the compile-time processor
              org/apache/tika/annotation/TikaComponentProcessor.class and an OSGi manifest exporting
              org.apache.tika.annotation with uses:="javax.annotation.processing,...". Polarion 2606's
