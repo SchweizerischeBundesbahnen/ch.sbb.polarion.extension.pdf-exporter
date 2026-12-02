@@ -49,19 +49,37 @@ The `release-v*` pattern in the workflow automatically recognizes new LTS branch
 3. Merge the release PR - this triggers:
    - Tag creation (e.g., `v6.4.3`)
    - GitHub Release with artifacts
-   - Maven Central deployment
+   - Deployment to JFrog Artifactory
 
 ### Deployment Matrix
 
-| Branch | Version Type | Maven Central | GitHub Packages | GitHub Release |
-|--------|--------------|---------------|-----------------|----------------|
-| `main` | SNAPSHOT | - | ✓ | - |
-| `main` | Release | ✓ | - | ✓ |
-| `release-v*` | SNAPSHOT | - | - | - |
-| `release-v*` | Release | ✓ | - | ✓ |
+| Branch | Version Type | JFrog Artifactory | GitHub Release |
+|--------|--------------|-------------------|----------------|
+| `main` | SNAPSHOT | ✓ | - |
+| `main` | Release | ✓ | ✓ |
+| `release-v*` | SNAPSHOT | ✓ | - |
+| `release-v*` | Release | ✓ | ✓ |
 
 ### Notes
 
-- SNAPSHOT versions from LTS branches are NOT deployed to GitHub Packages
-- Only release versions from LTS branches are deployed to Maven Central
+- Public repositories publish releases and SNAPSHOTs to the public JFrog Artifactory repository `https://sbb.jfrog.io/artifactory/polarion-opensource-mvn`, which can be read without authentication. They are GPG-signed (`.asc`) with the same key that was used for Maven Central
+- Private repositories publish releases and SNAPSHOTs, GPG-signed as well, to the private JFrog Artifactory repository `sbb.jfrog.io/artifactory/polarion-mvn`
+- Releases are no longer published to Maven Central; versions published there earlier remain available
 - Each LTS branch operates independently with its own release PR
+
+### Consuming Published Artifacts
+
+Releases and SNAPSHOTs of public repositories are resolved from the public JFrog Artifactory repository. The `pom.xml` of this repository lists it in `<repositories>`, so local builds, the IDE and CI resolve the generic parent POM without a `settings.xml` entry. Other projects add the same entry to their `pom.xml`:
+
+```xml
+<repository>
+    <id>polarion-opensource</id>
+    <url>https://sbb.jfrog.io/artifactory/polarion-opensource-mvn</url>
+    <releases>
+        <enabled>true</enabled>
+    </releases>
+    <snapshots>
+        <enabled>true</enabled>
+    </snapshots>
+</repository>
+```
