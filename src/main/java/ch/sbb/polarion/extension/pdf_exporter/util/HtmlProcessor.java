@@ -85,6 +85,9 @@ public class HtmlProcessor {
     private static final String UNSUPPORTED_DOCUMENT_TYPE = "Unsupported document type: %s";
     private static final String PD4ML_TOC_TAG_PATTERN = "(<pd4ml:toc[^>/]*)/?>(?!</pd4ml:toc>)";
     private static final String PD4ML_TOC_CLOSE_TAG_REPLACEMENT = "$1></pd4ml:toc>";
+    // Polarion 2612 renders the TOC macro for PDF as this anchor instead of <pd4ml:toc>
+    private static final String POLARION_TOC_ANCHOR_PATTERN = "<p>\\s*<a name=\"polarion-toc\">\\s*</a>\\s*</p>";
+    private static final String POLARION_TOC_ANCHOR_REPLACEMENT = "<pd4ml:toc numlen=\"4\"></pd4ml:toc><br/>";
 
     private final FileResourceProvider fileResourceProvider;
     private final LocalizationSettings localizationSettings;
@@ -283,7 +286,8 @@ public class HtmlProcessor {
     public static @NotNull String sanitizeHtmlForToc(@NotNull String html) {
         // Add a closing tag for both self-closing tags (e.g., <pd4ml:toc/>, <pd4ml:toc attr="val"/>) and unclosed tags (e.g., <pd4ml:toc>).
         // Do not add a closing tag if one already exists (e.g., <pd4ml:toc></pd4ml:toc>).
-        return html.replaceAll(PD4ML_TOC_TAG_PATTERN, PD4ML_TOC_CLOSE_TAG_REPLACEMENT);
+        return html.replaceAll(POLARION_TOC_ANCHOR_PATTERN, POLARION_TOC_ANCHOR_REPLACEMENT)
+                .replaceAll(PD4ML_TOC_TAG_PATTERN, PD4ML_TOC_CLOSE_TAG_REPLACEMENT);
     }
 
     @NotNull
@@ -1305,7 +1309,9 @@ public class HtmlProcessor {
 
         Elements enums = document.select("span.polarion-JSEnumOption");
         for (Element enumElement : enums) {
-            String replacementString = localizationMap.get(enumElement.text());
+            // jsoup 1.23 puts a space for an <img> into text(), so the label is read from the text nodes only
+            String label = enumElement.wholeText().replaceAll("\\s+", " ").trim();
+            String replacementString = localizationMap.get(label);
             if (!StringUtils.isEmptyTrimmed(replacementString)) {
                 replaceEnumLabel(enumElement, replacementString);
             }

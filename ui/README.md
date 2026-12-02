@@ -352,7 +352,7 @@ editing a markdown file, render it again (a Maven build, or its markdown2html ex
 > **Stop the dev server before running a Maven build.** The build runs `npm ci`, which starts by
 > deleting `node_modules`, and on Windows that fails with `EPERM (-4048)` while `vite` holds files
 > there — leaving `node_modules` half-deleted, so the dev server and the next build both break until
-> `npm ci` is run again. `npm ci` is not covered by `-DskipJsTests`, so this applies to every Maven
+> `npm ci` is run again. `npm ci` is not covered by `-Dui.tests.skip`, so this applies to every Maven
 > goal from `compile` upwards.
 
 ## Running the tests
