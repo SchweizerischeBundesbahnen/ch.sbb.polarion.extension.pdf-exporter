@@ -5,11 +5,11 @@
     <parent>
         <groupId>ch.sbb.polarion.extensions</groupId>
         <artifactId>ch.sbb.polarion.extension.generic</artifactId>
-        <version>16.4.0</version>
+        <version>17.0.0</version>
     </parent>
 
     <artifactId>ch.sbb.polarion.extension.pdf-exporter</artifactId>
-    <version>13.13.1-SNAPSHOT</version>
+    <version>13.14.1-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>Polarion ALM extension to convert Documents to PDF files</name>
@@ -43,10 +43,28 @@
         <url>https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues</url>
     </issueManagement>
 
+    <!-- Public, no credentials: generic (the parent POM) and the open-source extensions.
+         Maven reads it for the parent as well, so no settings.xml entry is needed. -->
+    <repositories>
+        <repository>
+            <id>polarion-opensource</id>
+            <name>sbb.jfrog.io/artifactory/polarion-opensource-mvn</name>
+            <url>https://sbb.jfrog.io/artifactory/polarion-opensource-mvn</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>never</updatePolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+            </snapshots>
+        </repository>
+    </repositories>
+
     <properties>
         <pdfbox.version>3.0.8</pdfbox.version>
         <okapi.xliff.version>1.48.0</okapi.xliff.version>
-        <flying-saucer.version>10.7.0</flying-saucer.version>
+        <flying-saucer.version>10.8.0</flying-saucer.version>
         <!-- 1.8.0 reads markdown2html.skip, which the performance profile sets; the generic parent pins 1.7.1 -->
         <markdown2html-maven-plugin.version>1.8.0</markdown2html-maven-plugin.version>
 
@@ -56,7 +74,7 @@
         <slf4j.version>2.0.20</slf4j.version>
         <testcontainers.version>2.0.5</testcontainers.version>
 
-        <awaitility.version>4.3.0</awaitility.version>
+        <awaitility.version>4.4.0</awaitility.version>
         <!-- Hold at 3.x: tika-core 4.0.0 ships the compile-time processor
              org/apache/tika/annotation/TikaComponentProcessor.class and an OSGi manifest exporting
              org.apache.tika.annotation with uses:="javax.annotation.processing,...". Polarion 2606's
@@ -64,10 +82,10 @@
              containing a forbidden package prefix, and "javax.annotation.processing" contains
              "javax.annotation" - so the extension jar counts as one incompatible file and Polarion
              refuses to start. See renovate.json. -->
-        <tika.version>3.3.3</tika.version>
-        <ph-css.version>8.2.3</ph-css.version>
+        <tika.version>3.4.0</tika.version>
+        <ph-css.version>8.4.1</ph-css.version>
         <commons-text.version>1.15.0</commons-text.version>
-        <verapdf.version>1.30.3</verapdf.version>
+        <verapdf.version>1.30.4</verapdf.version>
         <rhino.version>1.9.2</rhino.version>
 
 
@@ -328,8 +346,15 @@
         </dependency>
 
         <dependency>
+            <groupId>com.polarion.alm.wiki</groupId>
+            <artifactId>xwiki-core-1.0-polarion-3.26.12</artifactId>
+            <version>${polarion.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
             <groupId>com.polarion.thirdparty</groupId>
-            <artifactId>org.jsoup_1.21.2</artifactId>
+            <artifactId>org.jsoup_1.23.2</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>

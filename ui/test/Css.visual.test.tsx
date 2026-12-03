@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, it, vi } from 'vitest';
 import { cleanup } from 'vitest-browser-react';
 import { filled, snapshotFeature } from './visualHelpers';
 
@@ -13,6 +13,13 @@ afterEach(() => {
   window.history.replaceState({}, '', origUrl);
   document.cookie = 'selected-configuration-css=; path=/; max-age=0';
 });
+
+// The editor is 60vh tall, and snapshotFeature grows the viewport to the page height. The editor then
+// grows with it and overflows the new viewport, so a scrollbar narrows the capture. Pin its height first.
+async function pinEditorHeight(): Promise<void> {
+  const editor = document.querySelector('.css-editor') as HTMLElement;
+  editor.style.height = `${editor.getBoundingClientRect().height}px`;
+}
 
 describe.skipIf(!__PIXEL_REFERENCES__)('CSS page visual', () => {
   it('a configuration loaded, custom stylesheet on screen', async () => {
@@ -33,7 +40,8 @@ describe.skipIf(!__PIXEL_REFERENCES__)('CSS page visual', () => {
       ],
       filled('#custom-css-input'),
       'css-loaded',
+      undefined,
+      pinEditorHeight,
     );
-    expect(true).toBe(true);
   });
 });

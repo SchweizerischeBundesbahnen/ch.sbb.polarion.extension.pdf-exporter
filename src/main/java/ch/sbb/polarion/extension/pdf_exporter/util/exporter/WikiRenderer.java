@@ -8,9 +8,11 @@ import com.xpn.xwiki.render.DefaultXWikiRenderingEngine;
 import com.xpn.xwiki.web.XWikiServletURLFactory;
 import lombok.SneakyThrows;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.VisibleForTesting;
 
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.Path;
 
 /**
  * Renders wiki page using internal polarion XWiki renderer.
@@ -26,8 +28,7 @@ public class WikiRenderer {
         context.setURLFactory(new XWikiServletURLFactory(url, null, null));
 
         //it would be great to find a less hacky solution
-        XWiki xwiki = new XWiki(new XWikiConfig(XWiki.class.getProtectionDomain().getCodeSource().getLocation().getPath()
-                .replace("sidecar.jar", "src/main/webapp/WEB-INF/xwiki.cfg")), context);
+        XWiki xwiki = new XWiki(new XWikiConfig(getXWikiConfigPath(Path.of(XWiki.class.getProtectionDomain().getCodeSource().getLocation().toURI()))), context);
         context.setWiki(xwiki);
 
         XWikiDocument doc = new XWikiDocument();
@@ -41,5 +42,13 @@ public class WikiRenderer {
         context.getWiki().prepareResources(context);
 
         return new DefaultXWikiRenderingEngine(xwiki, context).renderDocument(document, context);
+    }
+
+    /**
+     * XWiki classes come in {@code WEB-INF/lib} of the wiki plugin, and {@code xwiki.cfg} lies in {@code WEB-INF}.
+     */
+    @VisibleForTesting
+    static @NotNull String getXWikiConfigPath(@NotNull Path xwikiJar) {
+        return xwikiJar.getParent().resolveSibling("xwiki.cfg").toString();
     }
 }

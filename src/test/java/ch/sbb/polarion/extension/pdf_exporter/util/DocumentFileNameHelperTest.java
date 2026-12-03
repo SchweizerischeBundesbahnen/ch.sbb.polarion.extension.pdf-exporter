@@ -141,7 +141,7 @@ class DocumentFileNameHelperTest {
         emptyCustomTemplates.setReportNameTemplate("custom");
         doReturn(emptyCustomTemplates).when(fileNameTemplateSettingsSpy).read(anyString(), any(), any());
 
-        NamedSettingsRegistry.INSTANCE.getAll().clear();
+        NamedSettingsRegistry.INSTANCE.clear();
         NamedSettingsRegistry.INSTANCE.register(List.of(fileNameTemplateSettingsSpy));
 
         when(velocityEvaluator.evaluateVelocityExpressions(eq(documentData), anyString())).thenAnswer(a -> a.getArguments()[1]);

@@ -55,7 +55,7 @@ class PdfExportFunctionTest {
 
     @BeforeEach
     void beforeEach() {
-        NamedSettingsRegistry.INSTANCE.getAll().clear();
+        NamedSettingsRegistry.INSTANCE.clear();
         pdfExporterPolarionService = mock(PdfExporterPolarionService.class);
         pdfConverter = mock(PdfConverter.class);
         pdfExportFunction = spy(new PdfExportFunction(pdfExporterPolarionService, pdfConverter));
@@ -76,7 +76,7 @@ class PdfExportFunctionTest {
 
     @AfterEach
     void afterEach() {
-        NamedSettingsRegistry.INSTANCE.getAll().clear();
+        NamedSettingsRegistry.INSTANCE.clear();
     }
 
     @Test

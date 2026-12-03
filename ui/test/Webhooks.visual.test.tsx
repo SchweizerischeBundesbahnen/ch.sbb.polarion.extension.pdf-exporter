@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, it, vi } from 'vitest';
 import { cleanup } from 'vitest-browser-react';
 import { found, snapshotFeature } from './visualHelpers';
 
@@ -38,9 +38,8 @@ describe.skipIf(!__PIXEL_REFERENCES__)('Webhooks page visual', () => {
         { method: 'GET', match: /\/settings\/webhooks\/default-content/, json: { webhookConfigs: [] } },
         { method: 'GET', match: /\/settings\/webhooks\/names\/[^/]+\/revisions/, json: [] },
       ],
-      found('.webhooks-table tbody tr'),
+      found('.webhooks-list .webhook-row'),
       'webhooks-loaded',
     );
-    expect(true).toBe(true);
   });
 });
