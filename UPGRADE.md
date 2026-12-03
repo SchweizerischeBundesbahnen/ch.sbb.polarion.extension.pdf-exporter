@@ -3,6 +3,15 @@
 Version-specific upgrade notes for the PDF Exporter extension. See the [README](README.md) for
 installation and the [configuration reference](CONFIGURATION.md) for all settings.
 
+## Upgrade from version 13.x.x to 14.0.0
+
+### Image density is removed
+
+The **Image density** is no longer in the export settings or in the style packages. The REST API answers 400 to a
+request that sends `imageDensity` in the export parameters or in a style package. Remove `imageDensity` from REST API
+clients before the upgrade. Style packages stored with an image density stay readable, and the next save drops the
+entry.
+
 ## Upgrade from version 13.13.x to 13.14.0
 
 ### weasyprint-service 70.0.8 or later
