@@ -1,5 +1,23 @@
 # Changelog
 
+## [14.0.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v13.14.0...v14.0.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* configure the toolbar buttons on a new Appearance page instead of scriptInjection ([#1299](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1299))
+* the extension requires Polarion 2612.
+
+### Features
+
+* build against Polarion 2612 ([#1306](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1306)) ([4a5c401](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/4a5c4015b78982faf554878c64913f81bb11bcad)), closes [#1300](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1300)
+* configure the toolbar buttons on a new Appearance page instead of scriptInjection ([#1299](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1299)) ([8c5923f](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/8c5923f64640a3448b7e06c40e092d2b1728e99d)), closes [#1298](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1298)
+
+
+### Bug Fixes
+
+* **deps:** update dependency ch.sbb.polarion.extensions:ch.sbb.polarion.extension.generic to v17.0.1 ([81c2744](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/81c2744bcea0a28a94348e17cac8b827c85899ee))
+
 ## [13.14.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v13.13.0...v13.14.0) (2026-12-02)
 
 
