@@ -20,12 +20,12 @@ class DefaultSettingsStatusProviderTest {
 
     @BeforeEach
     void beforeEach() {
-        NamedSettingsRegistry.INSTANCE.getAll().clear();
+        NamedSettingsRegistry.INSTANCE.clear();
     }
 
     @AfterEach
     void afterEach() {
-        NamedSettingsRegistry.INSTANCE.getAll().clear();
+        NamedSettingsRegistry.INSTANCE.clear();
     }
 
     @Test

@@ -65,7 +65,7 @@ class PdfExporterPolarionServiceTest {
         when(stylePackageSettings.getFeatureName()).thenReturn("style-package");
         stylePackageVisibilitySettings = mock(StylePackageVisibilitySettings.class);
         when(stylePackageVisibilitySettings.getFeatureName()).thenReturn(StylePackageVisibilitySettings.FEATURE_NAME);
-        NamedSettingsRegistry.INSTANCE.getAll().clear();
+        NamedSettingsRegistry.INSTANCE.clear();
         NamedSettingsRegistry.INSTANCE.register(List.of(stylePackageSettings, stylePackageVisibilitySettings));
     }
 

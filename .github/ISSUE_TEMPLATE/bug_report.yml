@@ -1,7 +1,7 @@
 ---
 name: Bug report
 description: File a new bug
-labels: [bug, triage]
+labels: [bug]
 body:
   - type: markdown
     attributes:

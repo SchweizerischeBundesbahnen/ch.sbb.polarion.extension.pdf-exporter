@@ -151,16 +151,15 @@ The `ui/` Vitest suite runs in the `test` phase alongside the Java tests. By def
 
 | Flag | Effect |
 | --- | --- |
-| `-DskipJsTests` | Skip all UI tests (Java tests still run). Use on a host without Docker. |
-| `-DjsTestsNoDocker` | Run the tests natively (`npm run test:coverage:full`) instead of the Docker image. Needs the Playwright browser on the host (see the install flags below). |
-| `-DinstallPlaywright` | Install the Chromium browser plus its OS libraries (the with-deps variant) before the tests. Needs a Debian/Ubuntu host with `apt-get` and root/sudo. |
-| `-DinstallPlaywrightNoDeps` | Install the Chromium browser binary only. For hosts without `apt-get`/root; the host must already provide Chromium's system libraries. |
-| `-DskipVisualJsTests` | Exclude the pixel-based visual-regression tests (`*.visual.test.tsx`), which only reproduce inside the Docker image. Only effective together with `-DjsTestsNoDocker`. |
+| `-Dui.tests.skip` | Skip all UI tests (Java tests still run). Use on a host without Docker. |
+| `-Dui.tests.withoutDocker` | Run the tests natively (`npm run test:coverage:full`) instead of the Docker image. Needs the Playwright browser on the host (see `-Dui.playwright.install`). |
+| `-Dui.playwright.install` | Install the Chromium browser binary before the tests. The host must already provide Chromium's system libraries. On a Debian/Ubuntu host with root, add `-Dui.playwright.installArgs=--with-deps` to install them too. |
+| `-Dui.tests.npmExtraArgs="-- --exclude **/*.visual.test.tsx"` | Exclude the pixel-based visual-regression tests (`*.visual.test.tsx`), which only reproduce inside the Docker image. Only useful together with `-Dui.tests.withoutDocker`. |
 
 Docker-less run of the behavior tests:
 
 ```bash
-mvn clean install -DjsTestsNoDocker -DinstallPlaywrightNoDeps -DskipVisualJsTests
+mvn clean install -Dui.tests.withoutDocker -Dui.playwright.install -Dui.tests.npmExtraArgs="-- --exclude **/*.visual.test.tsx"
 ```
 
 ### Performance Tests
