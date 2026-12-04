@@ -2,6 +2,7 @@ package ch.sbb.polarion.extension.pdf_exporter.rest.controller;
 
 import ch.sbb.polarion.extension.generic.rest.filter.Secured;
 import ch.sbb.polarion.extension.generic.service.PolarionService;
+import ch.sbb.polarion.extension.pdf_exporter.model.ToolbarAppearance;
 import ch.sbb.polarion.extension.pdf_exporter.model.WebhooksStatus;
 import ch.sbb.polarion.extension.pdf_exporter.rest.model.conversion.ExportParams;
 
@@ -39,5 +40,10 @@ public class UtilityResourcesApiController extends UtilityResourcesInternalContr
     @Override
     public WebhooksStatus getWebhooksStatus() {
         return polarionService.callPrivileged(super::getWebhooksStatus);
+    }
+
+    @Override
+    public ToolbarAppearance getToolbarAppearance(String projectId) {
+        return polarionService.callPrivileged(() -> super.getToolbarAppearance(projectId));
     }
 }
