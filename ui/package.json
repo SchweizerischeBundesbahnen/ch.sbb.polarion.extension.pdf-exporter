@@ -46,7 +46,7 @@
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-jsx-a11y-x": "0.2.0",
     "eslint-plugin-react-hooks": "7.1.1",
-    "globals": "17.14.0",
+    "globals": "17.15.0",
     "jsdom": "31.0.1",
     "node-html-parser": "9.0.7",
     "playwright": "1.65.1",
