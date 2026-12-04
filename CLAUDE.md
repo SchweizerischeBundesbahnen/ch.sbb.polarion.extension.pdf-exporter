@@ -40,9 +40,9 @@
     pane's own chrome.
   - **"Export to PDF" dialog** - `assets/export-popup.js` exporting `openExportPopup({documentType})`,
     imported on click by `js/toolbar-injector.js` (the document editor, Live Report and Classic Wiki
-    toolbar buttons) and by `ExportToPdfButtonRenderer` (the report widget button).
+    toolbar buttons).
     It appends its own host to the page body and mounts into a shadow root of it. The Bulk PDF Export
-    widget is the third caller and renders `ExportPopupModal` directly instead, being part of the same
+    widget is the second caller and renders `ExportPopupModal` directly instead, being part of the same
     app. Its CSS is the shared
     `ui/src/export/export-form.css` plus `ui/src/popup/export-popup.css` for the dialog's own chrome.
 
