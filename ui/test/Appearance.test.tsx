@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
 import App from '../src/App';
-import { installFetchMock } from './mockFetch';
+import { installFetchMock, jsonResponse } from './mockFetch';
 import type { Route } from './mockFetch';
 
 // The Appearance page: which "Export to PDF" toolbar buttons the extension draws, read per scope.
@@ -139,5 +139,49 @@ describe('Appearance page', () => {
     expect(checkbox('classic-wiki-expand').disabled).toBe(false);
     await userEvent.click(checkbox('classic-wiki-button'));
     expect(checkbox('classic-wiki-expand').disabled).toBe(true);
+  });
+
+  it('offers a retry instead of the form while no read has succeeded', async () => {
+    // A failed read leaves the controls on the built-in defaults, so a save would write those over the
+    // stored configuration, or give the project an override which stops it inheriting. Neither control
+    // is reachable until a read answers.
+    const failing: Route[] = [
+      { method: 'GET', match: /\/settings\/appearance\/names\/Default\/content/, status: 500, json: {} },
+      ...routes([{ name: 'Default', scope: 'project/elibrary/' }]),
+    ];
+    const fetchMock = open(failing);
+
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Error occurred loading the data'));
+    expect(checkbox('live-doc-button')).toBeNull();
+    expect(
+      Array.from(document.querySelectorAll<HTMLElement>('button, .sbb-btn')).some(
+        (b) => b.textContent?.trim() === 'Save',
+      ),
+    ).toBe(false);
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false);
+  });
+
+  it('shows the form once a retry reads the configuration', async () => {
+    let failNext = true;
+    const flaky: Route[] = [
+      {
+        method: 'GET',
+        match: /\/settings\/appearance\/names\/Default\/content/,
+        respond: () => {
+          const response = jsonResponse(failNext ? {} : { ...ALL_ON, liveDocButton: false }, failNext ? 500 : 200);
+          failNext = false;
+          return response;
+        },
+      },
+      ...routes([{ name: 'Default', scope: 'project/elibrary/' }]),
+    ];
+    open(flaky);
+
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Error occurred loading the data'));
+    await clickButton('Retry');
+
+    await vi.waitFor(() => expect(checkbox('live-doc-button')).toBeTruthy());
+    expect(checkbox('live-doc-button').checked).toBe(false);
+    expect(document.body.textContent).not.toContain('Error occurred loading the data');
   });
 });

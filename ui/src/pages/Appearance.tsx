@@ -71,6 +71,12 @@ export default function Appearance() {
   const [hasOwnSetting, setHasOwnSetting] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [loadingError, setLoadingError] = useState(false);
+  /**
+   * Whether a read ever succeeded. Until one has, the controls hold ALL_BUTTONS with `inherited` false
+   * rather than what is stored, so a save would write the defaults over an existing configuration, or
+   * give a project an override which stops it inheriting. The page offers a retry instead of the form.
+   */
+  const [everLoaded, setEverLoaded] = useState(false);
   const [showRevisions, setShowRevisions] = useState(false);
   const [revisionsToken, setRevisionsToken] = useState(0);
 
@@ -103,6 +109,9 @@ export default function Appearance() {
   useEffect(() => {
     let cancelled = false;
     load()
+      .then(() => {
+        if (!cancelled) setEverLoaded(true);
+      })
       .catch(() => {
         if (!cancelled) setLoadingError(true);
       })
@@ -181,10 +190,35 @@ export default function Appearance() {
     }
   };
 
+  const handleRetry = async () => {
+    toast.dismiss();
+    try {
+      await load();
+      setEverLoaded(true);
+    } catch {
+      setLoadingError(true);
+    }
+  };
+
   if (!loaded) {
     return (
       <PageLayout title="PDF Exporter: Appearance">
         <p>Loading...</p>
+      </PageLayout>
+    );
+  }
+
+  if (!everLoaded) {
+    return (
+      <PageLayout title="PDF Exporter: Appearance">
+        <div className="notifications">
+          <div className="alert alert-error">
+            Error occurred loading the data. Be sure Polarion is started and accessible.
+          </div>
+        </div>
+        <button type="button" className="sbb-btn sbb-btn--control appearance-retry" onClick={() => void handleRetry()}>
+          Retry
+        </button>
       </PageLayout>
     );
   }
