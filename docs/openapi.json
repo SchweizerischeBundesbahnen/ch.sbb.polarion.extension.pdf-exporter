@@ -2378,17 +2378,6 @@
             "description": "Color to be used for headers in the document. By default dark blue color (Polarion's default)",
             "type": "string"
           },
-          "imageDensity": {
-            "deprecated": true,
-            "description": "Quality of PNG images converted from SVG. Deprecated: weasyprint-service 70.0.8 and later draws SVG as vector and ignores it",
-            "enum": [
-              "DPI_96",
-              "DPI_192",
-              "DPI_300",
-              "DPI_600"
-            ],
-            "type": "string"
-          },
           "includeUnreferencedComments": {
             "description": "Include unreferenced comments",
             "type": "boolean"

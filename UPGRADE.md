@@ -18,6 +18,13 @@ Delete the `scriptInjection.dleEditorHead` and `scriptInjection.mainHead` lines 
 its own. Keep any `<script>` tag in those properties that belongs to another extension: both properties
 hold exactly one value, so delete only our tags, not the whole line.
 
+### Image density is removed
+
+The **Image density** is no longer in the export settings or in the style packages. The REST API answers 400 to a
+request that sends `imageDensity` in the export parameters or in a style package. Remove `imageDensity` from REST API
+clients before the upgrade. Style packages stored with an image density stay readable, and the next save drops the
+entry.
+
 ## Upgrade from version 13.13.x to 13.14.0
 
 ### weasyprint-service 70.0.8 or later
