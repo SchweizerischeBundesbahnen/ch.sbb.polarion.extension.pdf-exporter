@@ -17,9 +17,8 @@ import popupStyle from './export-popup.css?inline';
  * Entry point for the "Export to PDF" dialog, built by Vite into a fixed-name module
  * (`assets/export-popup.js`; the Vite input key `export-popup` sets the output name).
  *
- * Two server-side surfaces import this module and call {@link openExportPopup} on click:
  * `webapp/pdf-exporter/js/toolbar-injector.js` (the document editor, Live Report and Classic Wiki toolbar
- * buttons) and `ExportToPdfButtonRenderer` (the "Export to PDF Button" report widget). The third caller, the
+ * buttons) imports this module and calls {@link openExportPopup} on click. The other caller, the
  * Bulk PDF Export widget, is part of this app and renders `ExportPopupModal` directly instead - it has a React
  * tree of its own to render the dialog into, and a progress dialog to hand the parameters to.
  *
