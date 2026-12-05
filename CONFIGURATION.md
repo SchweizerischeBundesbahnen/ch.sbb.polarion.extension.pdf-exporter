@@ -119,7 +119,7 @@ With the Live Report button displayed, open a project and the Live Report you wi
 
 If a Bulk PDF Export widget on the report has rows selected, the button first asks whether to export the report or the selected items. See [Bulk PDF Export](USER_GUIDE.md#bulk-pdf-export) in the user guide.
 
-Alternatively (the pre-v13.5 way, still supported), the "Export to PDF Button" widget can be embedded into the report itself: click "Edit" in the report's toolbar, add an empty region on top of the report, place the cursor there, choose "PDF Export" tag on "Widgets" sidebar on right hand side of the page, find "Export to PDF Button" widget there and click it to add to the report. Then save the report clicking 💾 in a toolbar and return to view mode clicking "Back". The widget's button opens the same popup as the toolbar button.
+Alternatively (the pre-v13.5 way, deprecated, removed in v15.0.0), the "Export to PDF Button" widget can be embedded into the report itself: click "Edit" in the report's toolbar, add an empty region on top of the report, place the cursor there, choose "PDF Export" tag on "Widgets" sidebar on right hand side of the page, find "Export to PDF Button" widget there and click it to add to the report. Then save the report clicking 💾 in a toolbar and return to view mode clicking "Back". The widget's button opens the same popup as the toolbar button.
 
 A Classic Wiki page works the same way: open it, click "Expand Tools", and the button appears in the page's toolbar.
 

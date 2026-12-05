@@ -3,6 +3,14 @@
 Version-specific upgrade notes for the PDF Exporter extension. See the [README](README.md) for
 installation and the [configuration reference](CONFIGURATION.md) for all settings.
 
+## Upgrade from version 14.0.x to 14.1.0
+
+### The "Export to PDF Button" widget is deprecated
+
+The "Export to PDF Button" report widget is deprecated. It duplicates the "Export to PDF" button of the Live Report
+toolbar. Version 15.0.0 removes it, and a report that still holds it then shows the Polarion message for an unknown
+widget, in the report and in its PDF export. Delete the widget from your reports now.
+
 ## Upgrade from version 13.x.x to 14.0.0
 
 ### The toolbar buttons are configured on the Appearance page, not in Configuration Properties
