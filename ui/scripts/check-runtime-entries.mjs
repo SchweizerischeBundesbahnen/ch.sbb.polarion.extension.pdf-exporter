@@ -9,7 +9,7 @@
 //   webapp/pdf-exporter/html/sidePanelContent.html:
 //     import('/polarion/pdf-exporter-app/ui/app/assets/side-panel.js')
 //         .then(module => module.mountSidePanel('#pdf-exporter-panel'))
-//   webapp/pdf-exporter/js/toolbar-injector.js, ExportToPdfButtonRenderer:
+//   webapp/pdf-exporter/js/toolbar-injector.js:
 //     import('/polarion/pdf-exporter-app/ui/app/assets/export-popup.js')
 //         .then(module => module.openExportPopup({documentType: '...'}))
 //
