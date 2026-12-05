@@ -1,5 +1,15 @@
 # Changelog
 
+## [14.0.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v14.0.0...v14.0.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @vitejs/plugin-react to v6.3.1 ([e24ca9f](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/e24ca9fba6a9a8d0590616a62a5edee4c73e7b37))
+* **deps:** update dependency globals to v17.15.0 ([#1311](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1311)) ([423210b](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/423210b35e5f18c8544aa7735ba7383db733ead5))
+* **deps:** update dependency playwright to v1.65.2 ([2dd402d](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/2dd402d5ed806f317bec923a79b7486d094b6527))
+* **deps:** update dependency vite to v8.4.1 ([2ed8176](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/2ed817605f2e15076cc2ae17bc488786f6bde671))
+
 ## [14.0.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v13.14.0...v14.0.0) (2026-12-04)
 
 
