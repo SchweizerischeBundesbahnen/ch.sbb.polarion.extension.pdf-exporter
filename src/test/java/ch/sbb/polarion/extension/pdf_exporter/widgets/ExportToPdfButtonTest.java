@@ -45,8 +45,9 @@ class ExportToPdfButtonTest {
 
         // Icon and tags come from the shared AbstractPdfExporterButtonWidget base class
         assertEquals("/polarion/pdf-exporter-app/ui/images/app-icon.svg", widget.getIcon(widgetContext));
-        assertEquals("Export to PDF Button", widget.getLabel(sharedContext));
-        assertTrue(widget.getDetailsHtml(widgetContext).toLowerCase().contains("export"));
+        assertEquals("Export to PDF Button (deprecated)", widget.getLabel(sharedContext));
+        assertTrue(widget.getDetailsHtml(widgetContext).startsWith("Deprecated: use the \"Export to PDF\" button of the report toolbar"));
+        assertTrue(widget.getDetailsHtml(widgetContext).contains("Version 15.0.0 removes this widget"));
 
         List<String> tags = new ArrayList<>();
         widget.getTags(sharedContext).forEach(tags::add);
