@@ -90,8 +90,8 @@ export interface ExportPopupModalProps {
 /**
  * The "Export to PDF" dialog: the React port of `ExportPopup.js` + `popupForm.html`.
  *
- * Opened from four places - the document editor toolbar, the Live Report toolbar, the "Export to PDF Button"
- * report widget and the Bulk PDF Export widget - which is why it takes what it is exporting as props rather
+ * Opened from four places - the document editor toolbar, the Live Report toolbar, the Classic Wiki toolbar
+ * and the Bulk PDF Export widget - which is why it takes what it is exporting as props rather
  * than reading it itself, and why the bulk case hands its parameters back instead of converting.
  *
  * The chrome is RSP's shared `Modal` (a native `<dialog>`: the top layer, the backdrop and Escape for free),

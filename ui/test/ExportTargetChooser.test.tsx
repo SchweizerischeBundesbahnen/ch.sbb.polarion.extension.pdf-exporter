@@ -12,7 +12,7 @@ import { pdfResult, popupDependencies, popupRoutes } from './exportPopupSamples'
 import { installFetchMock } from './mockFetch';
 import { clearToasts } from './toasts';
 
-// A report's own "Export to PDF" button - the toolbar one and the report widget one both call
+// The "Export to PDF" button of the report toolbar - it calls
 // openExportPopup({documentType: 'LIVE_REPORT'}) - asks first whether to export the report or the rows
 // selected in a Bulk PDF Export widget on it. The widgets are stand-ins here: what a real one registers is
 // covered by BulkExportWidget.test.tsx.

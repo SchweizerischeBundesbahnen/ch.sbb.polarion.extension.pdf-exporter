@@ -25,6 +25,12 @@ request that sends `imageDensity` in the export parameters or in a style package
 clients before the upgrade. Style packages stored with an image density stay readable, and the next save drops the
 entry.
 
+### The "Export to PDF Button" widget is removed
+
+The "Export to PDF Button" report widget is gone. Use the "Export to PDF" button of the Live Report toolbar instead. A
+report that still holds the widget shows the Polarion message for an unknown widget in its place, and its PDF export
+shows the message too. Edit such reports and delete the widget.
+
 ## Upgrade from version 13.13.x to 13.14.0
 
 ### weasyprint-service 70.0.8 or later

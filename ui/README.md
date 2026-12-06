@@ -92,7 +92,7 @@ Vite would emit:
 | ------------------------- | ------------------------ | -------------------------------------------------------------------------------------- | --------------------------- |
 | `src/widget/main.tsx`     | `assets/bulk-widget.js`  | `BulkPdfExportWidgetRenderer`                                                          | `default(selector)`         |
 | `src/sidepanel/mount.tsx` | `assets/side-panel.js`   | `webapp/pdf-exporter/html/sidePanelContent.html`                                       | `mountSidePanel(selector)`  |
-| `src/popup/mount.tsx`     | `assets/export-popup.js` | `webapp/pdf-exporter/js/toolbar-injector.js`, `ExportToPdfButtonRenderer`              | `openExportPopup(options)`  |
+| `src/popup/mount.tsx`     | `assets/export-popup.js` | `webapp/pdf-exporter/js/toolbar-injector.js`                                           | `openExportPopup(options)`  |
 
 All three need `rollupOptions.preserveEntrySignatures: 'strict'` to keep that export, which a Vite app
 build otherwise drops. Nothing in the Vitest suites sees the built files, so
@@ -225,7 +225,7 @@ panel did not: ticking a checkbox must not reflow the rows around it.
 ## The "Export to PDF" dialog
 
 `src/popup/` is the dialog four surfaces open: the document editor toolbar button, the Live Report toolbar
-button, the "Export to PDF Button" report widget, and the Bulk PDF Export widget. The first three import
+button, the Classic Wiki toolbar button, and the Bulk PDF Export widget. The first three import
 `assets/export-popup.js` and call `openExportPopup({documentType})`; the widget is part of this app and
 renders `ExportPopupModal` directly, because it has a React tree to render it into and a progress dialog to
 hand the chosen parameters to.

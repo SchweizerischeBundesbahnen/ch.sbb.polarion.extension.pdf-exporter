@@ -188,9 +188,6 @@ public class HtmlProcessor {
             // Searches for div containing 'Reported by' text and adjusts its styles
             timedIfNotNull(generationLog, "Adjust reported by", () -> adjustReportedBy(document));
 
-            // Cuts "Export To PDF" button from report's content
-            timedIfNotNull(generationLog, "Cut export to PDF button", () -> cutExportToPdfButton(document));
-
             // Remove "float: left;" style definition from tables
             timedIfNotNull(generationLog, "Remove float left from reports", () -> removeFloatLeftFromReports(document));
 
@@ -1573,16 +1570,6 @@ public class HtmlProcessor {
             CssUtils.setPropertyValue(cssStyles, ECSSProperty.TOP, "0");
             CssUtils.setPropertyValue(cssStyles, ECSSProperty.FONT_SIZE, "8px");
             reportedByDiv.attr(HtmlTagAttr.STYLE, cssStyles.getAsCSSString());
-        }
-    }
-
-    @VisibleForTesting
-    void cutExportToPdfButton(@NotNull Document document) {
-        // Searches for 'Export to PDF' button enclosed into table-element with class 'polarion-TestsExecutionButton-buttons-content',
-        // which in its turn enclosed into div-element with class 'polarion-TestsExecutionButton-buttons-pdf'
-        Element exportToPdfButtonStructure = document.select("div.polarion-TestsExecutionButton-buttons-pdf:has(table.polarion-TestsExecutionButton-buttons-content:has(div.polarion-TestsExecutionButton-labelTextNew:contains(Export to PDF)))").first();
-        if (exportToPdfButtonStructure != null) {
-            exportToPdfButtonStructure.remove();
         }
     }
 
