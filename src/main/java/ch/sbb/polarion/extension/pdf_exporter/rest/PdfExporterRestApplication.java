@@ -69,4 +69,12 @@ public class PdfExporterRestApplication extends GenericRestApplication {
     protected @NotNull Set<Object> getExtensionFilterSingletons() {
         return Set.of(new ExportContextFilter(), new RolesRestrictedFilter());
     }
+
+    /**
+     * The bundle activator registers the named settings on a background thread, which can finish after Jersey reads the classes.
+     */
+    @Override
+    protected boolean isNamedSettingsEnabled() {
+        return true;
+    }
 }
