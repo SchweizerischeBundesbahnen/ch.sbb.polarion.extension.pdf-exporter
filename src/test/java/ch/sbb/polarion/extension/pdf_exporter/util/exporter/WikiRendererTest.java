@@ -1,14 +1,19 @@
 package ch.sbb.polarion.extension.pdf_exporter.util.exporter;
 
+import com.polarion.alm.server.util.VelocityInstanceFilter;
+import jakarta.servlet.Filter;
 import jakarta.servlet.ServletContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
+import java.io.IOException;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -91,5 +96,38 @@ class WikiRendererTest {
 
         assertThat(WikiRenderer.getXWikiConfigPath(jar))
                 .isEqualTo(Path.of("/opt/polarion/plugins/com.polarion.alm.wiki 3.26.12/src/main/webapp/WEB-INF/xwiki.cfg").toString());
+    }
+
+    @Test
+    void theRenderingRunsInsideTheVelocityInstanceFilter() throws Exception {
+        AtomicBoolean insideFilter = new AtomicBoolean();
+        AtomicBoolean renderedInsideFilter = new AtomicBoolean();
+        Filter filter = (request, response, chain) -> {
+            insideFilter.set(true);
+            chain.doFilter(request, response);
+            insideFilter.set(false);
+        };
+
+        String html = WikiRenderer.inRequestScopedVelocity(filter, () -> {
+            renderedInsideFilter.set(insideFilter.get());
+            return "<p>page</p>";
+        });
+
+        assertThat(html).isEqualTo("<p>page</p>");
+        assertThat(renderedInsideFilter).isTrue();
+    }
+
+    @Test
+    void theVelocityInstanceFilterReturnsTheRenderedPage() throws Exception {
+        assertThat(WikiRenderer.inRequestScopedVelocity(new VelocityInstanceFilter(), () -> "<p>page</p>")).isEqualTo("<p>page</p>");
+    }
+
+    @Test
+    void aRenderingFailureIsRethrownUnwrapped() {
+        IOException failure = new IOException("page not found");
+
+        assertThatThrownBy(() -> WikiRenderer.inRequestScopedVelocity(new VelocityInstanceFilter(), () -> {
+            throw failure;
+        })).isSameAs(failure);
     }
 }

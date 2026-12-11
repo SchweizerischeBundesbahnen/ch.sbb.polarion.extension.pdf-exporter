@@ -1,10 +1,12 @@
 package ch.sbb.polarion.extension.pdf_exporter.util.exporter;
 
+import com.polarion.alm.server.util.VelocityInstanceFilter;
 import com.xpn.xwiki.XWiki;
 import com.xpn.xwiki.XWikiConfig;
 import com.xpn.xwiki.XWikiContext;
 import com.xpn.xwiki.doc.XWikiDocument;
 import com.xpn.xwiki.web.XWikiServletURLFactory;
+import jakarta.servlet.Filter;
 import jakarta.servlet.ServletContext;
 import lombok.SneakyThrows;
 import org.jetbrains.annotations.NotNull;
@@ -14,6 +16,7 @@ import org.jetbrains.annotations.VisibleForTesting;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
@@ -39,6 +42,32 @@ public class WikiRenderer {
 
     @SneakyThrows
     public String render(@NotNull String projectId, @NotNull String locationPath, String revision) {
+        return inRequestScopedVelocity(new VelocityInstanceFilter(), () -> renderDocument(projectId, locationPath, revision));
+    }
+
+    /**
+     * Outside {@link VelocityInstanceFilter}, which wraps every request of the wiki web application but not of this one,
+     * XWiki evaluates Velocity on the global runtime, so a {@code #macro} of one page stays defined for every later export.
+     * Inside it, each call gets a runtime of its own, as a page view does.
+     */
+    @VisibleForTesting
+    static <T> T inRequestScopedVelocity(@NotNull Filter velocityInstanceFilter, @NotNull Callable<T> action) throws Exception {
+        AtomicReference<T> result = new AtomicReference<>();
+        AtomicReference<Exception> failure = new AtomicReference<>();
+        velocityInstanceFilter.doFilter(null, null, (request, response) -> {
+            try {
+                result.set(action.call());
+            } catch (Exception e) {
+                failure.set(e);
+            }
+        });
+        if (failure.get() != null) {
+            throw failure.get();
+        }
+        return result.get();
+    }
+
+    private String renderDocument(@NotNull String projectId, @NotNull String locationPath, String revision) throws Exception {
         XWikiContext context = new XWikiContext();
 
         URL url = URI.create(System.getProperty("base.url")).toURL(); //is there any better way to get polarion url?
