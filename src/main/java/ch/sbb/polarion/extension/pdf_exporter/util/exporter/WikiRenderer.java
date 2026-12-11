@@ -67,7 +67,8 @@ public class WikiRenderer {
         return result.get();
     }
 
-    private String renderDocument(@NotNull String projectId, @NotNull String locationPath, String revision) throws Exception {
+    @SneakyThrows
+    private String renderDocument(@NotNull String projectId, @NotNull String locationPath, String revision) {
         XWikiContext context = new XWikiContext();
 
         URL url = URI.create(System.getProperty("base.url")).toURL(); //is there any better way to get polarion url?
