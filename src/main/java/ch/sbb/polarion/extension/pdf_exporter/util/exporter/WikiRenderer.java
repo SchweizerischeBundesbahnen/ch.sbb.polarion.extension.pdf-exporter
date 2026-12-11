@@ -4,20 +4,38 @@ import com.xpn.xwiki.XWiki;
 import com.xpn.xwiki.XWikiConfig;
 import com.xpn.xwiki.XWikiContext;
 import com.xpn.xwiki.doc.XWikiDocument;
-import com.xpn.xwiki.render.DefaultXWikiRenderingEngine;
 import com.xpn.xwiki.web.XWikiServletURLFactory;
+import jakarta.servlet.ServletContext;
 import lombok.SneakyThrows;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 /**
  * Renders wiki page using internal polarion XWiki renderer.
  */
 public class WikiRenderer {
+
+    @VisibleForTesting
+    static final String WIKI_CONTEXT_PATH = "/polarion/wiki";
+    // XWiki.getXWiki keeps the XWiki instance of the wiki web application under this servlet context attribute.
+    @VisibleForTesting
+    static final String XWIKI_ATTRIBUTE = "xwiki";
+
+    private static final AtomicReference<ServletContext> servletContext = new AtomicReference<>();
+
+    /**
+     * @param context any servlet context of this extension; Polarion allows cross-context access, so it reaches the wiki web application
+     */
+    public static void setServletContext(@Nullable ServletContext context) {
+        servletContext.set(context);
+    }
 
     @SneakyThrows
     public String render(@NotNull String projectId, @NotNull String locationPath, String revision) {
@@ -27,8 +45,9 @@ public class WikiRenderer {
         context.setURL(url);
         context.setURLFactory(new XWikiServletURLFactory(url, null, null));
 
-        //it would be great to find a less hacky solution
-        XWiki xwiki = new XWiki(new XWikiConfig(getXWikiConfigPath(Path.of(XWiki.class.getProtectionDomain().getCodeSource().getLocation().toURI()))), context);
+        // Other extensions add renderers to the rendering engine of the wiki web application, for example api-extender for {velocityV2} regions.
+        // A private XWiki instance has only the default renderers, so it is used only until the first wiki request creates the shared one.
+        XWiki xwiki = sharedOrPrivate(getWikiAppXWikiAttribute(), XWiki.class, () -> createPrivateXWiki(context));
         context.setWiki(xwiki);
 
         XWikiDocument doc = new XWikiDocument();
@@ -41,7 +60,25 @@ public class WikiRenderer {
         context.put("pdf_generate", "1");
         context.getWiki().prepareResources(context);
 
-        return new DefaultXWikiRenderingEngine(xwiki, context).renderDocument(document, context);
+        return xwiki.getRenderingEngine().renderDocument(document, context);
+    }
+
+    @VisibleForTesting
+    static <T> @NotNull T sharedOrPrivate(@Nullable Object shared, @NotNull Class<T> type, @NotNull Supplier<T> privateInstance) {
+        return type.isInstance(shared) ? type.cast(shared) : privateInstance.get();
+    }
+
+    @SneakyThrows
+    private static @NotNull XWiki createPrivateXWiki(@NotNull XWikiContext context) {
+        //it would be great to find a less hacky solution
+        return new XWiki(new XWikiConfig(getXWikiConfigPath(Path.of(XWiki.class.getProtectionDomain().getCodeSource().getLocation().toURI()))), context);
+    }
+
+    @VisibleForTesting
+    static @Nullable Object getWikiAppXWikiAttribute() {
+        ServletContext current = servletContext.get();
+        ServletContext wikiContext = current != null ? current.getContext(WIKI_CONTEXT_PATH) : null;
+        return wikiContext != null ? wikiContext.getAttribute(XWIKI_ATTRIBUTE) : null;
     }
 
     /**
