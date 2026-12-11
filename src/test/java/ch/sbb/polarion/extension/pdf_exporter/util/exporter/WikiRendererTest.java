@@ -133,10 +133,11 @@ class WikiRendererTest {
 
     @Test
     void aFailureOfRenderIsRethrownUnwrapped() {
+        WikiRenderer renderer = new WikiRenderer();
         String baseUrl = System.getProperty("base.url");
         System.setProperty("base.url", "no-scheme");
         try {
-            assertThatThrownBy(() -> new WikiRenderer().render("project", "_default/Page", null))
+            assertThatThrownBy(() -> renderer.render("project", "_default/Page", null))
                     .isInstanceOf(IllegalArgumentException.class);
         } finally {
             if (baseUrl == null) {
