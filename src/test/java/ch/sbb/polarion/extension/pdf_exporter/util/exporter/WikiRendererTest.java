@@ -1,13 +1,57 @@
 package ch.sbb.polarion.extension.pdf_exporter.util.exporter;
 
+import jakarta.servlet.ServletContext;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class WikiRendererTest {
+
+    @AfterEach
+    void resetServletContext() {
+        WikiRenderer.setServletContext(null);
+    }
+
+    @Test
+    void theXWikiOfTheWikiWebApplicationIsFound() {
+        Object xwiki = new Object();
+        ServletContext wikiContext = mock(ServletContext.class);
+        when(wikiContext.getAttribute(WikiRenderer.XWIKI_ATTRIBUTE)).thenReturn(xwiki);
+        ServletContext ownContext = mock(ServletContext.class);
+        when(ownContext.getContext(WikiRenderer.WIKI_CONTEXT_PATH)).thenReturn(wikiContext);
+
+        WikiRenderer.setServletContext(ownContext);
+
+        assertThat(WikiRenderer.getWikiAppXWikiAttribute()).isSameAs(xwiki);
+    }
+
+    @Test
+    void noXWikiBeforeTheFirstWikiRequest() {
+        ServletContext ownContext = mock(ServletContext.class);
+        when(ownContext.getContext(WikiRenderer.WIKI_CONTEXT_PATH)).thenReturn(mock(ServletContext.class));
+
+        WikiRenderer.setServletContext(ownContext);
+
+        assertThat(WikiRenderer.getWikiAppXWikiAttribute()).isNull();
+    }
+
+    @Test
+    void noXWikiWithoutCrossContextAccess() {
+        WikiRenderer.setServletContext(mock(ServletContext.class));
+
+        assertThat(WikiRenderer.getWikiAppXWikiAttribute()).isNull();
+    }
+
+    @Test
+    void noXWikiBeforeTheServletStarts() {
+        assertThat(WikiRenderer.getWikiAppXWikiAttribute()).isNull();
+    }
 
     @Test
     void xwikiConfigLiesInWebInfOfTheWikiPlugin() {
