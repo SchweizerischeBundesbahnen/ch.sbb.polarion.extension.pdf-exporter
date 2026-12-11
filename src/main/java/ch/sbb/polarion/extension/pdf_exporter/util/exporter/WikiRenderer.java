@@ -14,6 +14,7 @@ import org.jetbrains.annotations.VisibleForTesting;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Renders wiki page using internal polarion XWiki renderer.
@@ -26,13 +27,13 @@ public class WikiRenderer {
     @VisibleForTesting
     static final String XWIKI_ATTRIBUTE = "xwiki";
 
-    private static volatile @Nullable ServletContext servletContext;
+    private static final AtomicReference<ServletContext> servletContext = new AtomicReference<>();
 
     /**
      * @param context any servlet context of this extension; Polarion allows cross-context access, so it reaches the wiki web application
      */
     public static void setServletContext(@Nullable ServletContext context) {
-        servletContext = context;
+        servletContext.set(context);
     }
 
     @SneakyThrows
@@ -71,7 +72,7 @@ public class WikiRenderer {
 
     @VisibleForTesting
     static @Nullable Object getWikiAppXWikiAttribute() {
-        ServletContext current = servletContext;
+        ServletContext current = servletContext.get();
         ServletContext wikiContext = current != null ? current.getContext(WIKI_CONTEXT_PATH) : null;
         return wikiContext != null ? wikiContext.getAttribute(XWIKI_ATTRIBUTE) : null;
     }

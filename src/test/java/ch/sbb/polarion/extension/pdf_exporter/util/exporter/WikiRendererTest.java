@@ -33,8 +33,9 @@ class WikiRendererTest {
 
     @Test
     void noXWikiBeforeTheFirstWikiRequest() {
+        ServletContext wikiContext = mock(ServletContext.class);
         ServletContext ownContext = mock(ServletContext.class);
-        when(ownContext.getContext(WikiRenderer.WIKI_CONTEXT_PATH)).thenReturn(mock(ServletContext.class));
+        when(ownContext.getContext(WikiRenderer.WIKI_CONTEXT_PATH)).thenReturn(wikiContext);
 
         WikiRenderer.setServletContext(ownContext);
 
