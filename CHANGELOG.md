@@ -1,5 +1,29 @@
 # Changelog
 
+## [14.1.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v14.0.0...v14.1.0) (2026-12-11)
+
+
+### Features
+
+* deprecate the Export to PDF Button widget ([#1314](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1314)) ([f137ca3](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/f137ca37cf433655d5a92c447e8d5f17cf7b2e3e)), closes [#1313](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1313)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @vitejs/plugin-react to v6.3.1 ([e24ca9f](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/e24ca9fba6a9a8d0590616a62a5edee4c73e7b37))
+* **deps:** update dependency eslint-plugin-jsx-a11y-x to v0.2.1 ([30b3adc](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/30b3adc51dbbc4b4ec150dc9c455e8912c97db5c))
+* **deps:** update dependency globals to v17.15.0 ([#1311](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1311)) ([423210b](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/423210b35e5f18c8544aa7735ba7383db733ead5))
+* **deps:** update dependency node-html-parser to v9.0.10 ([12ef168](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/12ef1686c47247fbfb713b42e1a7e7ee36dd7790))
+* **deps:** update dependency node-html-parser to v9.0.12 ([4b0c07f](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/4b0c07f973683813633f9bd808b8f5dcfa082120))
+* **deps:** update dependency node-html-parser to v9.0.14 ([9511fba](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/9511fba8e93b09a4d28a2885cb406a004ca8e52b))
+* **deps:** update dependency node-html-parser to v9.0.15 ([594bbff](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/594bbff36f8b150806af86779d8fb3e076096dba))
+* **deps:** update dependency node-html-parser to v9.0.16 ([f725754](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/f725754c4f115cedd2f12b91a78c7518482cde7f))
+* **deps:** update dependency playwright to v1.65.2 ([2dd402d](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/2dd402d5ed806f317bec923a79b7486d094b6527))
+* **deps:** update dependency prettier to v3.10.2 ([347bad4](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/347bad43c8b263525c721feffb9eec9742c2a9f9))
+* **deps:** update dependency typescript-eslint to v8.75.0 ([2457244](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/24572449d380bf8f3d9a1c21d4a26acbe64b65ce))
+* **deps:** update dependency vite to v8.4.1 ([2ed8176](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/2ed817605f2e15076cc2ae17bc488786f6bde671))
+* update generic to 17.0.4 ([#1320](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1320)) ([03c5441](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/03c54415036d49a77f972a4b9a848870bc0406f5))
+
 ## [14.0.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v13.14.0...v14.0.0) (2026-12-04)
 
 
