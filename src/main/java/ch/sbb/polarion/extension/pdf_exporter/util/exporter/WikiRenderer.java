@@ -15,6 +15,7 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 /**
  * Renders wiki page using internal polarion XWiki renderer.
@@ -46,11 +47,7 @@ public class WikiRenderer {
 
         // Other extensions add renderers to the rendering engine of the wiki web application, for example api-extender for {velocityV2} regions.
         // A private XWiki instance has only the default renderers, so it is used only until the first wiki request creates the shared one.
-        XWiki xwiki = getWikiAppXWiki();
-        if (xwiki == null) {
-            //it would be great to find a less hacky solution
-            xwiki = new XWiki(new XWikiConfig(getXWikiConfigPath(Path.of(XWiki.class.getProtectionDomain().getCodeSource().getLocation().toURI()))), context);
-        }
+        XWiki xwiki = sharedOrPrivate(getWikiAppXWikiAttribute(), XWiki.class, () -> createPrivateXWiki(context));
         context.setWiki(xwiki);
 
         XWikiDocument doc = new XWikiDocument();
@@ -66,8 +63,15 @@ public class WikiRenderer {
         return xwiki.getRenderingEngine().renderDocument(document, context);
     }
 
-    private static @Nullable XWiki getWikiAppXWiki() {
-        return getWikiAppXWikiAttribute() instanceof XWiki xwiki ? xwiki : null;
+    @VisibleForTesting
+    static <T> @NotNull T sharedOrPrivate(@Nullable Object shared, @NotNull Class<T> type, @NotNull Supplier<T> privateInstance) {
+        return type.isInstance(shared) ? type.cast(shared) : privateInstance.get();
+    }
+
+    @SneakyThrows
+    private static @NotNull XWiki createPrivateXWiki(@NotNull XWikiContext context) {
+        //it would be great to find a less hacky solution
+        return new XWiki(new XWikiConfig(getXWikiConfigPath(Path.of(XWiki.class.getProtectionDomain().getCodeSource().getLocation().toURI()))), context);
     }
 
     @VisibleForTesting
