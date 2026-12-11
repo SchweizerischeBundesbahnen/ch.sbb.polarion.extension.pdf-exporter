@@ -130,4 +130,20 @@ class WikiRendererTest {
             throw failure;
         })).isSameAs(failure);
     }
+
+    @Test
+    void aFailureOfRenderIsRethrownUnwrapped() {
+        String baseUrl = System.getProperty("base.url");
+        System.setProperty("base.url", "no-scheme");
+        try {
+            assertThatThrownBy(() -> new WikiRenderer().render("project", "_default/Page", null))
+                    .isInstanceOf(IllegalArgumentException.class);
+        } finally {
+            if (baseUrl == null) {
+                System.clearProperty("base.url");
+            } else {
+                System.setProperty("base.url", baseUrl);
+            }
+        }
+    }
 }
