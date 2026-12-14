@@ -21,6 +21,7 @@ import org.mockito.ArgumentCaptor;
 import java.net.URI;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
@@ -170,7 +171,7 @@ class WikiRendererTest {
         when(xwiki.getDocument(eq("project/_default/Page"), any(XWikiContext.class))).thenReturn(stored);
         renders(xwiki, stored, "<p>page</p>");
 
-        assertThat(withBaseUrl(() -> new WikiRenderer().render("project", "_default/Page", revision))).isEqualTo("<p>page</p>");
+        assertThat(withBaseUrl(() -> new WikiRenderer().render("project", "_default/Page", revision, null))).isEqualTo("<p>page</p>");
         verify(xwiki, never()).getDocument(any(XWikiDocument.class), anyString(), any(XWikiContext.class));
     }
 
@@ -181,12 +182,26 @@ class WikiRendererTest {
         when(xwiki.getDocument(any(XWikiDocument.class), eq("1234"), any(XWikiContext.class))).thenReturn(atRevision);
         renders(xwiki, atRevision, "<p>old page</p>");
 
-        assertThat(withBaseUrl(() -> new WikiRenderer().render("project", "_default/Page", "1234"))).isEqualTo("<p>old page</p>");
+        assertThat(withBaseUrl(() -> new WikiRenderer().render("project", "_default/Page", "1234", null))).isEqualTo("<p>old page</p>");
 
         ArgumentCaptor<XWikiDocument> requested = ArgumentCaptor.forClass(XWikiDocument.class);
         verify(xwiki).getDocument(requested.capture(), eq("1234"), any(XWikiContext.class));
         assertThat(requested.getValue().getFullName()).isEqualTo("project/_default/Page");
         verify(xwiki, never()).getDocument(anyString(), any(XWikiContext.class));
+    }
+
+    @Test
+    void thePageReadsTheParametersOfItsAddressFromTheRequest() throws Exception {
+        XWiki xwiki = wikiAppXWiki();
+        XWikiDocument stored = new XWikiDocument("project/_default", "Page");
+        when(xwiki.getDocument(eq("project/_default/Page"), any(XWikiContext.class))).thenReturn(stored);
+        XWikiRenderingEngine engine = mock(XWikiRenderingEngine.class);
+        when(engine.renderDocument(same(stored), any(XWikiContext.class)))
+                .thenAnswer(invocation -> "x: [" + invocation.<XWikiContext>getArgument(1).getRequest().getParameter("x") + "]");
+        when(xwiki.getRenderingEngine()).thenReturn(engine);
+
+        assertThat(withBaseUrl(() -> new WikiRenderer().render("project", "_default/Page", null, Map.of("x", "hello")))).isEqualTo("x: [hello]");
+        assertThat(withBaseUrl(() -> new WikiRenderer().render("project", "_default/Page", null, null))).isEqualTo("x: [null]");
     }
 
     private static XWiki wikiAppXWiki() {
@@ -225,7 +240,7 @@ class WikiRendererTest {
         String baseUrl = System.getProperty("base.url");
         System.setProperty("base.url", "no-scheme");
         try {
-            assertThatThrownBy(() -> renderer.render("project", "_default/Page", null))
+            assertThatThrownBy(() -> renderer.render("project", "_default/Page", null, null))
                     .isInstanceOf(IllegalArgumentException.class);
         } finally {
             if (baseUrl == null) {
