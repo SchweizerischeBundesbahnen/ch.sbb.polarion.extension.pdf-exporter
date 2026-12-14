@@ -80,9 +80,17 @@ public class WikiRenderer {
         XWiki xwiki = sharedOrPrivate(getWikiAppXWikiAttribute(), XWiki.class, () -> createPrivateXWiki(context));
         context.setWiki(xwiki);
 
-        XWikiDocument doc = new XWikiDocument();
-        doc.setFullName("%s/%s".formatted(projectId, locationPath), context);
-        XWikiDocument document = xwiki.getDocument(doc, revision, context);
+        String fullName = "%s/%s".formatted(projectId, locationPath);
+        // XWiki.getDocument(XWikiDocument, String, XWikiContext) loads nothing for an empty revision: it returns a new document whose
+        // content is a line break. The page body still renders, because the rendering engine reloads the text, but $doc is that document.
+        XWikiDocument document;
+        if (revision == null || revision.isEmpty()) {
+            document = xwiki.getDocument(fullName, context);
+        } else {
+            XWikiDocument doc = new XWikiDocument();
+            doc.setFullName(fullName, context);
+            document = xwiki.getDocument(doc, revision, context);
+        }
 
         //taken from com.xpn.xwiki.pdf.impl.PdfExportImpl#createPD4ML
         context.setDoc(document);
