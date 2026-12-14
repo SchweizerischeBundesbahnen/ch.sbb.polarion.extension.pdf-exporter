@@ -345,6 +345,32 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- The XWiki classes do not load without these: Polarion ships them with its wiki plugin, the tests take them from Maven Central -->
+        <dependency>
+            <groupId>org.dom4j</groupId>
+            <artifactId>dom4j</artifactId>
+            <version>2.1.4</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ecs</groupId>
+            <artifactId>ecs</artifactId>
+            <version>1.4.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>oro</groupId>
+            <artifactId>oro</artifactId>
+            <version>2.0.8</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>commons-lang</groupId>
+            <artifactId>commons-lang</artifactId>
+            <version>2.6</version>
+            <scope>test</scope>
+        </dependency>
+
         <dependency>
             <groupId>com.polarion.thirdparty</groupId>
             <artifactId>org.jsoup_1.21.2</artifactId>

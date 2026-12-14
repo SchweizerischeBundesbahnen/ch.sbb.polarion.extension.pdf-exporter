@@ -1,23 +1,50 @@
 package ch.sbb.polarion.extension.pdf_exporter.util.exporter;
 
 import com.polarion.alm.server.util.VelocityInstanceFilter;
+import com.polarion.platform.core.IPlatform;
+import com.polarion.platform.core.PlatformContext;
+import com.xpn.xwiki.XWiki;
+import com.xpn.xwiki.XWikiContext;
+import com.xpn.xwiki.doc.XWikiDocument;
+import com.xpn.xwiki.render.XWikiRenderingEngine;
 import jakarta.servlet.Filter;
 import jakarta.servlet.ServletContext;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 
 import java.io.IOException;
+import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.same;
+import static org.mockito.Mockito.RETURNS_MOCKS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class WikiRendererTest {
+
+    // XWikiDocument reads the platform in its static initializer. Polarion has started it before the wiki plugin loads.
+    @BeforeAll
+    static void initXWikiDocument() throws ClassNotFoundException {
+        try (MockedStatic<PlatformContext> platformContext = mockStatic(PlatformContext.class)) {
+            platformContext.when(PlatformContext::getPlatform).thenReturn(mock(IPlatform.class, RETURNS_MOCKS));
+            Class.forName(XWikiDocument.class.getName(), true, WikiRendererTest.class.getClassLoader());
+        }
+    }
 
     @AfterEach
     void resetServletContext() {
@@ -60,7 +87,6 @@ class WikiRendererTest {
         assertThat(WikiRenderer.getWikiAppXWikiAttribute()).isNull();
     }
 
-    // XWiki stands in as String: Mockito cannot mock XWiki, because its methods refer to classes which are not on the test classpath.
     @Test
     @SuppressWarnings("unchecked")
     void theSharedXWikiIsUsedWhenItExists() {
@@ -111,6 +137,64 @@ class WikiRendererTest {
         assertThatThrownBy(() -> WikiRenderer.inRequestScopedVelocity(new VelocityInstanceFilter(), () -> {
             throw failure;
         })).isSameAs(failure);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    void withoutARevisionTheStoredPageIsRendered(String revision) throws Exception {
+        XWiki xwiki = wikiAppXWiki();
+        XWikiDocument stored = new XWikiDocument("project/_default", "Page");
+        when(xwiki.getDocument(eq("project/_default/Page"), any(XWikiContext.class))).thenReturn(stored);
+        renders(xwiki, stored, "<p>page</p>");
+
+        assertThat(withBaseUrl(() -> new WikiRenderer().render("project", "_default/Page", revision))).isEqualTo("<p>page</p>");
+        verify(xwiki, never()).getDocument(any(XWikiDocument.class), anyString(), any(XWikiContext.class));
+    }
+
+    @Test
+    void withARevisionThatRevisionIsRendered() throws Exception {
+        XWiki xwiki = wikiAppXWiki();
+        XWikiDocument atRevision = new XWikiDocument("project/_default", "Page");
+        when(xwiki.getDocument(any(XWikiDocument.class), eq("1234"), any(XWikiContext.class))).thenReturn(atRevision);
+        renders(xwiki, atRevision, "<p>old page</p>");
+
+        assertThat(withBaseUrl(() -> new WikiRenderer().render("project", "_default/Page", "1234"))).isEqualTo("<p>old page</p>");
+
+        ArgumentCaptor<XWikiDocument> requested = ArgumentCaptor.forClass(XWikiDocument.class);
+        verify(xwiki).getDocument(requested.capture(), eq("1234"), any(XWikiContext.class));
+        // XWiki of Polarion 2606 turns the space of a page address into its internal form when the context has a URL
+        assertThat(requested.getValue().getFullName()).isEqualTo("project/project/page/_default/Page");
+        verify(xwiki, never()).getDocument(anyString(), any(XWikiContext.class));
+    }
+
+    private static XWiki wikiAppXWiki() {
+        XWiki xwiki = mock(XWiki.class);
+        ServletContext wikiContext = mock(ServletContext.class);
+        when(wikiContext.getAttribute(WikiRenderer.XWIKI_ATTRIBUTE)).thenReturn(xwiki);
+        ServletContext ownContext = mock(ServletContext.class);
+        when(ownContext.getContext(WikiRenderer.WIKI_CONTEXT_PATH)).thenReturn(wikiContext);
+        WikiRenderer.setServletContext(ownContext);
+        return xwiki;
+    }
+
+    private static void renders(XWiki xwiki, XWikiDocument document, String html) throws Exception {
+        XWikiRenderingEngine engine = mock(XWikiRenderingEngine.class);
+        when(engine.renderDocument(same(document), any(XWikiContext.class))).thenReturn(html);
+        when(xwiki.getRenderingEngine()).thenReturn(engine);
+    }
+
+    private static String withBaseUrl(Callable<String> action) throws Exception {
+        String baseUrl = System.getProperty("base.url");
+        System.setProperty("base.url", "http://localhost/polarion");
+        try {
+            return action.call();
+        } finally {
+            if (baseUrl == null) {
+                System.clearProperty("base.url");
+            } else {
+                System.setProperty("base.url", baseUrl);
+            }
+        }
     }
 
     @Test
