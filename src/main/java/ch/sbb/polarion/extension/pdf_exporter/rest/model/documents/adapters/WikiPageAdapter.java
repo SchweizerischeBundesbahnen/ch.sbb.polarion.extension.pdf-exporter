@@ -53,7 +53,7 @@ public class WikiPageAdapter extends CommonUniqueObjectAdapter {
             @NotNull String projectId = wikiPage.getProject() != null ? wikiPage.getProject().getId() : "";
             @NotNull String locationPath = Objects.requireNonNull(exportParams.getLocationPath());
             @Nullable String revision = exportParams.getRevision();
-            return new WikiRenderer().render(projectId, locationPath, revision);
+            return new WikiRenderer().render(projectId, locationPath, revision, exportParams.getUrlQueryParameters());
         });
     }
 
