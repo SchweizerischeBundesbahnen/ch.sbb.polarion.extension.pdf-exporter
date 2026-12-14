@@ -48,8 +48,10 @@ import java.io.InputStream;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.*;
@@ -390,11 +392,12 @@ class DocumentDataTest {
 
         ExportParams exportParams = ExportParams.builder()
                 .locationPath("location path")
+                .urlQueryParameters(Map.of("x", "hello"))
                 .build();
 
         try (
                 MockedConstruction<WikiRenderer> wikiRendererMockedConstruction = mockConstruction(WikiRenderer.class, (mock, context) -> {
-                    when(mock.render(any(), any(), any())).thenReturn("test content");
+                    when(mock.render(any(), any(), any(), any())).thenReturn("test content");
                 })
         ) {
             DocumentData<IWikiPage> documentDataWithContent = uniqueObjectConverter
@@ -402,6 +405,7 @@ class DocumentDataTest {
                     .withExportParams(exportParams)
                     .toDocumentData();
             assertEquals("test content", documentDataWithContent.getContent());
+            verify(wikiRendererMockedConstruction.constructed().get(0)).render(any(), eq("location path"), any(), eq(Map.of("x", "hello")));
         }
     }
 
@@ -434,7 +438,7 @@ class DocumentDataTest {
 
         try (
                 MockedConstruction<WikiRenderer> wikiRendererMockedConstruction = mockConstruction(WikiRenderer.class, (mock, context) -> {
-                    when(mock.render(any(), any(), any())).thenReturn("test content");
+                    when(mock.render(any(), any(), any(), any())).thenReturn("test content");
                 })
         ) {
             DocumentData<IWikiPage> documentDataWithContent = uniqueObjectConverter

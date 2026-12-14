@@ -5,6 +5,7 @@ import com.xpn.xwiki.XWiki;
 import com.xpn.xwiki.XWikiConfig;
 import com.xpn.xwiki.XWikiContext;
 import com.xpn.xwiki.doc.XWikiDocument;
+import com.xpn.xwiki.web.XWikiServletRequest;
 import com.xpn.xwiki.web.XWikiServletURLFactory;
 import jakarta.servlet.Filter;
 import jakarta.servlet.ServletContext;
@@ -16,6 +17,7 @@ import org.jetbrains.annotations.VisibleForTesting;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -40,9 +42,12 @@ public class WikiRenderer {
         servletContext.set(context);
     }
 
+    /**
+     * @param parameters the parameters of the page address, which the page reads as {@code $request} and {@code $pageParameters}
+     */
     @SneakyThrows
-    public String render(@NotNull String projectId, @NotNull String locationPath, String revision) {
-        return inRequestScopedVelocity(new VelocityInstanceFilter(), () -> renderDocument(projectId, locationPath, revision));
+    public String render(@NotNull String projectId, @NotNull String locationPath, String revision, @Nullable Map<String, String> parameters) {
+        return inRequestScopedVelocity(new VelocityInstanceFilter(), () -> renderDocument(projectId, locationPath, revision, parameters));
     }
 
     /**
@@ -68,8 +73,10 @@ public class WikiRenderer {
     }
 
     @SneakyThrows
-    private String renderDocument(@NotNull String projectId, @NotNull String locationPath, String revision) {
+    private String renderDocument(@NotNull String projectId, @NotNull String locationPath, String revision, @Nullable Map<String, String> parameters) {
         XWikiContext context = new XWikiContext();
+        // XWikiVelocityRenderer binds $request and $pageParameters to the request of the context; without one they have no values.
+        context.setRequest(new XWikiServletRequest(WikiExportRequest.of(parameters)));
 
         URL url = URI.create(System.getProperty("base.url")).toURL(); //is there any better way to get polarion url?
         context.setURL(url);
