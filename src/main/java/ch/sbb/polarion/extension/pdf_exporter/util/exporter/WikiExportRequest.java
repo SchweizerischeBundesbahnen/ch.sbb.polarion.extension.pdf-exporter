@@ -45,8 +45,8 @@ final class WikiExportRequest implements InvocationHandler {
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) {
         return switch (method.getName()) {
-            case "getParameter" -> args[0] == null ? null : parameters.get((String) args[0]);
-            case "getParameterValues" -> args[0] == null || !parameters.containsKey((String) args[0]) ? null : new String[]{parameters.get((String) args[0])};
+            case "getParameter" -> args[0] == null ? null : parameters.get(args[0]);
+            case "getParameterValues" -> args[0] == null || !parameters.containsKey(args[0]) ? null : new String[]{parameters.get(args[0])};
             case "getParameterMap" -> getParameterMap();
             case "getParameterNames" -> Collections.enumeration(parameters.keySet());
             case "getQueryString" -> getQueryString();
