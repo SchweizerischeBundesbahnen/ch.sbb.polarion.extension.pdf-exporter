@@ -1,5 +1,26 @@
 # Changelog
 
+## [14.1.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v14.1.0...v14.1.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @trivago/prettier-plugin-sort-imports to v6.1.0 ([a818944](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/a8189445aa827f547a4dd3c281e5ceba31cb24f8))
+* **deps:** update dependency @trivago/prettier-plugin-sort-imports to v6.1.2 ([09f3cd9](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/09f3cd9c9f3196883c80358333556f3992ad052f))
+* **deps:** update dependency @trivago/prettier-plugin-sort-imports to v7 ([#1328](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1328)) ([1b88f88](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/1b88f88e98a9393a2debc643daab4e547b40fb26))
+* **deps:** update dependency @types/node to v26.6.12 ([58f4b1b](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/58f4b1bc59ebf68b3e3a4577ca0fb11288a9c733))
+* **deps:** update dependency eslint-config-prettier to v10.2.0 ([c744e89](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/c744e8933db61b8c81f2f002d134214bcb8f7184))
+* **deps:** update dependency jsdom to v31.2.0 ([d064fff](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/d064ffffb2ee5a3f4ddef07f93c18fdcd140cd8c))
+* **deps:** update dependency node-html-parser to v9.0.17 ([d28df36](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/d28df367fe9b6fb3908e8b4cb4455a76af69c97e))
+* **deps:** update dependency node-html-parser to v9.0.18 ([0caf4ab](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/0caf4ab7d75a8e3ed28d8be6a99622d9aab655a2))
+* **deps:** update dependency node-html-parser to v9.0.20 ([b36b47e](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/b36b47e1073ed826353ce9ae4f74dab9ffd9d810))
+* **deps:** update dependency vite to v8.4.2 ([7c05513](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/7c0551360da267c82b6ff2e97a487f61358c632b))
+* keep a style that comes before the content of the export ([#1329](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1329)) ([841a694](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/841a6941f8b61af914c36b46fa7bc45d00f78a86)), closes [#1316](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1316)
+* load the stored wiki page when exporting without a revision ([#1326](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1326)) ([a444cfd](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/a444cfddf36c7c0d262c50e5ba7592bfddc806b2)), closes [#1319](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1319)
+* pass the parameters of the page address to the export of a Classic Wiki Page ([#1327](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1327)) ([4572136](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/4572136b0cfc1dc70a10a27b7d120df39f86f371)), closes [#1317](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1317)
+* render {velocityV2} regions in the export of Classic Wiki Pages ([#1323](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1323)) ([ff29181](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/ff29181090bea1156d80dcb173c9717097fe8784)), closes [#1315](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1315)
+* scope Velocity macros of a Classic Wiki Page export to that export ([#1325](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1325)) ([ffceaae](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/ffceaae76523ba1e3d8701b6d7cb772182d67cc1)), closes [#1318](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1318)
+
 ## [14.1.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v14.0.0...v14.1.0) (2026-12-11)
 
 
