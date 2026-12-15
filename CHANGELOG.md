@@ -1,5 +1,16 @@
 # Changelog
 
+## [13.14.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v13.14.0...v13.14.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* keep a style that comes before the content of the export ([#1329](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1329)) ([0b57536](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/0b575361fac94ee8c4f3f7001400930679f028c9))
+* load the stored wiki page when exporting without a revision ([#1326](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1326)) ([0b57536](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/0b575361fac94ee8c4f3f7001400930679f028c9))
+* pass the parameters of the page address to the export of a Classic Wiki Page ([#1327](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1327)) ([0b57536](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/0b575361fac94ee8c4f3f7001400930679f028c9))
+* render {velocityV2} regions in the export of Classic Wiki Pages ([#1323](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1323)) ([0b57536](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/0b575361fac94ee8c4f3f7001400930679f028c9))
+* scope Velocity macros of a Classic Wiki Page export to that export ([#1325](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1325)) ([0b57536](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/0b575361fac94ee8c4f3f7001400930679f028c9))
+
 ## [13.14.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v13.13.0...v13.14.0) (2026-12-02)
 
 
