@@ -84,9 +84,13 @@ public class JSoupUtils {
     /** Characters which show nothing and which are no spaces either: Polarion leaves zero-width spaces behind. */
     private static final String INVISIBLE_CHARACTERS = "\u200B\u200C\u200D\u2060\uFEFF";
 
+    /**
+     * Parses the content of a page, which callers write back from {@code body()}. Parsed as a whole document, a style or
+     * link element before the first content would be moved into {@code head} and lost with it.
+     */
     @NotNull
     public Document parseHtml(@NotNull String html) {
-        Document document = Jsoup.parse(html);
+        Document document = Jsoup.parseBodyFragment(html);
         document.outputSettings()
                 .syntax(Document.OutputSettings.Syntax.xml)
                 .escapeMode(Entities.EscapeMode.base)

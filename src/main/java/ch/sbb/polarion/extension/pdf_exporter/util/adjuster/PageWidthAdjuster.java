@@ -22,7 +22,8 @@ public class PageWidthAdjuster {
     }
 
     public PageWidthAdjuster(@NotNull String html, @NotNull ConversionParams conversionParams) {
-        this(Jsoup.parse(html), conversionParams);
+        // toHTML() writes back the body only: parsed as a whole document, a leading style element would go into head
+        this(Jsoup.parseBodyFragment(html), conversionParams);
     }
 
     public PageWidthAdjuster(@NotNull Document document, @NotNull ConversionParams conversionParams) {

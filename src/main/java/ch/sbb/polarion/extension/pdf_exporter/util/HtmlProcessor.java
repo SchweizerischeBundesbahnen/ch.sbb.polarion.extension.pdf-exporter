@@ -1401,7 +1401,7 @@ public class HtmlProcessor {
     }
 
     public @NotNull String adjustContentToFitPage(@NotNull String html, @NotNull ConversionParams conversionParams, @NotNull PageLayout pageLayout) {
-        return new PageWidthAdjuster(Jsoup.parse(html), conversionParams, pageLayout)
+        return new PageWidthAdjuster(Jsoup.parseBodyFragment(html), conversionParams, pageLayout)
                 .adjustImageSizeInTables()
                 .adjustImageSize()
                 .adjustTableSize()
