@@ -42,7 +42,8 @@ class WikiRendererTest {
     @BeforeAll
     static void initXWikiDocument() throws ClassNotFoundException {
         try (MockedStatic<PlatformContext> platformContext = mockStatic(PlatformContext.class)) {
-            platformContext.when(PlatformContext::getPlatform).thenReturn(mock(IPlatform.class, RETURNS_MOCKS));
+            IPlatform platform = mock(IPlatform.class, RETURNS_MOCKS);
+            platformContext.when(PlatformContext::getPlatform).thenReturn(platform);
             Class.forName(XWikiDocument.class.getName(), true, WikiRendererTest.class.getClassLoader());
         }
     }
