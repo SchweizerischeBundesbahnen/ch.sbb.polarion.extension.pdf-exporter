@@ -637,6 +637,35 @@ class HtmlProcessorTest {
     }
 
     @Test
+    void keepsAStyleElementWhichComesBeforeTheContent() {
+        String html = processor.processHtmlForPDF("<style>.red { color: red; }</style><p class=\"red\">Text</p>", getExportParams(), List.of());
+
+        Element body = Jsoup.parseBodyFragment(html).body();
+        assertEquals("style", body.child(0).tagName(), html);
+        assertTrue(body.child(0).data().contains(".red { color: red; }"), html);
+        assertEquals("p", body.child(1).tagName(), html);
+    }
+
+    @Test
+    void keepsAStylesheetLinkWhichComesBeforeTheContent() {
+        String html = processor.processHtmlForPDF("<link rel=\"stylesheet\" href=\"red.css\"><p class=\"red\">Text</p>", getExportParams(), List.of());
+
+        Element body = Jsoup.parseBodyFragment(html).body();
+        assertEquals("link", body.child(0).tagName(), html);
+        assertEquals("red.css", body.child(0).attr("href"), html);
+        assertEquals("p", body.child(1).tagName(), html);
+    }
+
+    @Test
+    void keepsAStyleElementWhichComesBeforeTheContentOfAnAreaFittedToItsPage() {
+        String html = processor.adjustContentToFitPage("<style>.red { color: red; }</style><p class=\"red\">Text</p>", ConversionParams.builder().build());
+
+        Element body = Jsoup.parseBodyFragment(html).body();
+        assertEquals("style", body.child(0).tagName(), html);
+        assertEquals("p", body.child(1).tagName(), html);
+    }
+
+    @Test
     void extractSuspectElementTest() {
         Element suspectIcon = Jsoup.parseBodyFragment("<span><img src=\"/polarion/ria/images/suspect.gif\"/></span>").body().firstElementChild();
         Element linkedWorkItem = Jsoup.parseBodyFragment("<span><a class=\"polarion-Hyperlink\"><img src=\"type.gif\"/>EL-1</a></span>").body().firstElementChild();
