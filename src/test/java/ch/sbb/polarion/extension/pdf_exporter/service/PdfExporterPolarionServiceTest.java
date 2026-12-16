@@ -1,5 +1,6 @@
 package ch.sbb.polarion.extension.pdf_exporter.service;
 
+import ch.sbb.polarion.extension.generic.service.PolarionCollectionExecutor;
 import ch.sbb.polarion.extension.generic.settings.NamedSettingsRegistry;
 import ch.sbb.polarion.extension.generic.settings.SettingId;
 import ch.sbb.polarion.extension.generic.settings.SettingName;
@@ -13,6 +14,11 @@ import ch.sbb.polarion.extension.pdf_exporter.settings.AuthorizationSettings;
 import ch.sbb.polarion.extension.pdf_exporter.settings.StylePackageSettings;
 import ch.sbb.polarion.extension.pdf_exporter.settings.StylePackageVisibilitySettings;
 import com.polarion.alm.projects.IProjectService;
+import com.polarion.alm.shared.api.model.document.DocumentReference;
+import com.polarion.alm.shared.api.model.space.SpaceReference;
+import com.polarion.alm.shared.api.transaction.ReadOnlyTransaction;
+import com.polarion.alm.shared.api.transaction.RunnableInReadOnlyTransaction;
+import com.polarion.alm.shared.api.transaction.TransactionalExecutor;
 import com.polarion.alm.tracker.ITestManagementService;
 import com.polarion.alm.tracker.ITrackerService;
 import com.polarion.alm.projects.model.IUniqueObject;
@@ -446,6 +452,81 @@ class PdfExporterPolarionServiceTest {
 
         assertEquals(1, result.size());
         assertEquals("generic", result.iterator().next().getName());
+    }
+
+    @Test
+    void testStylePackageSuitabilityAtRevision() {
+        String projectId = stubStatusQueryMatchingOnlyAtRevision100();
+
+        Collection<SettingName> atRevision = service.getSuitableStylePackages(List.of(DocIdentifier.builder().projectId(projectId).spaceId("space").documentName("Doc1").revision("100").build()));
+        assertEquals(List.of("byStatus", "generic"), atRevision.stream().map(SettingName::getName).toList());
+
+        Collection<SettingName> atHead = service.getSuitableStylePackages(List.of(new DocIdentifier(projectId, "space", "Doc1")));
+        assertEquals(List.of("generic"), atHead.stream().map(SettingName::getName).toList());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testStylePackageSuitabilityAtTheRevisionTheCollectionHoldsTheDocumentAt() {
+        String projectId = stubStatusQueryMatchingOnlyAtRevision100();
+        DocIdentifier fromCollection = DocIdentifier.builder().projectId(projectId).spaceId("space").documentName("Doc1").collection("3").build();
+
+        try (MockedStatic<TransactionalExecutor> transactionalExecutor = mockStatic(TransactionalExecutor.class);
+             MockedStatic<PolarionCollectionExecutor> collectionExecutor = mockStatic(PolarionCollectionExecutor.class)) {
+            transactionalExecutor.when(() -> TransactionalExecutor.executeSafelyInReadOnlyTransaction(any()))
+                    .thenAnswer(invocation -> ((RunnableInReadOnlyTransaction<Object>) invocation.getArgument(0)).run(mock(ReadOnlyTransaction.class)));
+            collectionExecutor.when(() -> PolarionCollectionExecutor.resolveDocument(eq(projectId), eq("3"), any(DocumentReference.class), any(ReadOnlyTransaction.class)))
+                    .thenReturn(new DocumentReference(new SpaceReference(projectId, "space"), "Doc1", "100", null));
+
+            Collection<SettingName> suitable = service.getSuitableStylePackages(List.of(fromCollection));
+            assertEquals(List.of("byStatus", "generic"), suitable.stream().map(SettingName::getName).toList());
+
+            assertEquals(10f, service.getMostSuitableStylePackageModel(fromCollection).getWeight());
+        }
+    }
+
+    @Test
+    void testCollectionIsNotResolvedForAnItemWhichIsNoDocument() {
+        String projectId = stubStatusQueryMatchingOnlyAtRevision100();
+        List<DocIdentifier> notDocuments = List.of(
+                DocIdentifier.builder().spaceId("space").documentName("Doc1").collection("3").build(),
+                DocIdentifier.builder().projectId(projectId).documentName("TestRun-1").collection("3").build(),
+                DocIdentifier.builder().projectId(projectId).spaceId("space").documentName("").collection("3").build()
+        );
+
+        try (MockedStatic<TransactionalExecutor> transactionalExecutor = mockStatic(TransactionalExecutor.class)) {
+            notDocuments.forEach(docIdentifier -> service.getSuitableStylePackages(List.of(docIdentifier)));
+
+            transactionalExecutor.verifyNoInteractions();
+        }
+    }
+
+    @SuppressWarnings("rawtypes")
+    private String stubStatusQueryMatchingOnlyAtRevision100() {
+        IDataService dataService = mock(IDataService.class);
+        when(trackerService.getDataService()).thenReturn(dataService);
+
+        IModule module = mock(IModule.class);
+        when(module.isUnresolvable()).thenReturn(false);
+        when(module.getProjectId()).thenReturn("someProjectId");
+        ILocation location = mock(ILocation.class);
+        when(module.getModuleLocation()).thenReturn(location);
+        when(location.getLocationPath()).thenReturn("space/Doc1");
+        when(dataService.searchInstances(anyString(), eq("status_query"), eq("name"))).thenReturn(new PObjectList(dataService, List.of()));
+        when(dataService.searchInstancesInBaseline(anyString(), eq("status_query"), eq("name"), eq("100"))).thenReturn(new PObjectList(dataService, List.of()));
+        when(dataService.searchInstancesInBaseline(IModule.PROTO, "status_query", "name", "100")).thenReturn(new PObjectList(dataService, List.of(module)));
+
+        String projectId = "someProjectId";
+        Collection<SettingName> settingNames = List.of(
+                SettingName.builder().id("id1").name("byStatus").scope("project/someProjectId/").build(),
+                SettingName.builder().id("id2").name("generic").scope("project/someProjectId/").build()
+        );
+        when(stylePackageSettings.readNames(ScopeUtils.getScopeFromProject(projectId))).thenReturn(settingNames);
+        when(stylePackageSettings.read(eq("project/someProjectId/"), eq(SettingId.fromName("byStatus")), isNull()))
+                .thenReturn(StylePackageModel.builder().weight(10f).matchingQuery("status_query").build());
+        when(stylePackageSettings.read(eq("project/someProjectId/"), eq(SettingId.fromName("generic")), isNull()))
+                .thenReturn(StylePackageModel.builder().weight(5f).build());
+        return projectId;
     }
 
     @Test
