@@ -2241,12 +2241,20 @@
       "DocIdentifier": {
         "description": "Unique document identifier data",
         "properties": {
+          "collection": {
+            "description": "The collection the document is open from, as ExportParams.collection names it. Without a revision, matching queries run at the revision the collection holds the document at",
+            "type": "string"
+          },
           "documentName": {
             "description": "Document name",
             "type": "string"
           },
           "projectId": {
             "description": "Project ID",
+            "type": "string"
+          },
+          "revision": {
+            "description": "The revision the document is open at, or the baseline revision. Matching queries run against HEAD when it is omitted",
             "type": "string"
           },
           "spaceId": {
