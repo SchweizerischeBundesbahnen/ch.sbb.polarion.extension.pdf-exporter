@@ -485,6 +485,22 @@ class PdfExporterPolarionServiceTest {
         }
     }
 
+    @Test
+    void testCollectionIsNotResolvedForAnItemWhichIsNoDocument() {
+        String projectId = stubStatusQueryMatchingOnlyAtRevision100();
+        List<DocIdentifier> notDocuments = List.of(
+                DocIdentifier.builder().spaceId("space").documentName("Doc1").collection("3").build(),
+                DocIdentifier.builder().projectId(projectId).documentName("TestRun-1").collection("3").build(),
+                DocIdentifier.builder().projectId(projectId).spaceId("space").documentName("").collection("3").build()
+        );
+
+        try (MockedStatic<TransactionalExecutor> transactionalExecutor = mockStatic(TransactionalExecutor.class)) {
+            notDocuments.forEach(docIdentifier -> service.getSuitableStylePackages(List.of(docIdentifier)));
+
+            transactionalExecutor.verifyNoInteractions();
+        }
+    }
+
     @SuppressWarnings("rawtypes")
     private String stubStatusQueryMatchingOnlyAtRevision100() {
         IDataService dataService = mock(IDataService.class);
