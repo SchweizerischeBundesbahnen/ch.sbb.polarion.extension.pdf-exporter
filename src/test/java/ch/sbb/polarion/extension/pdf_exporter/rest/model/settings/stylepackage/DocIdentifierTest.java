@@ -28,4 +28,13 @@ class DocIdentifierTest {
         ExportParams none = ExportParams.builder().projectId("projectId").locationPath("space/doc").build();
         assertNull(DocIdentifier.of(none).getRevision());
     }
+
+    @Test
+    void testDocIdentifierTakesTheCollection() {
+        ExportParams fromCollection = ExportParams.builder().projectId("projectId").locationPath("space/doc").collection("drivepilot/3").build();
+        assertEquals("drivepilot/3", DocIdentifier.of(fromCollection).getCollection());
+
+        ExportParams standalone = ExportParams.builder().projectId("projectId").locationPath("space/doc").build();
+        assertNull(DocIdentifier.of(standalone).getCollection());
+    }
 }

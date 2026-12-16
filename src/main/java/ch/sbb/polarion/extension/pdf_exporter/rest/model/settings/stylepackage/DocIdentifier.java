@@ -36,8 +36,11 @@ public class DocIdentifier {
     @Schema(description = "The revision the document is open at, or the baseline revision. Matching queries run against HEAD when it is omitted")
     private @Nullable String revision;
 
+    @Schema(description = "The collection the document is open from, as ExportParams.collection names it. Without a revision, matching queries run at the revision the collection holds the document at")
+    private @Nullable String collection;
+
     public DocIdentifier(@Nullable String projectId, @Nullable String spaceId, @NotNull String documentName) {
-        this(projectId, spaceId, documentName, null);
+        this(projectId, spaceId, documentName, null, null);
     }
 
     public static DocIdentifier of(@NotNull ExportParams exportParams) {
@@ -49,6 +52,7 @@ public class DocIdentifier {
                 .spaceId(locationParts.length > 0 ? locationParts[0] : DEFAULT_SPACE_ID)
                 .documentName(locationParts.length > 1 ? locationParts[1] : "")
                 .revision(exportParams.getRevision() != null ? exportParams.getRevision() : exportParams.getBaselineRevision())
+                .collection(exportParams.getCollection())
                 .build();
     }
 }

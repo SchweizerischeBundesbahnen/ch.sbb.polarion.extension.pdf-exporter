@@ -80,6 +80,17 @@ describe('loading the panel data', () => {
     ]);
   });
 
+  it('asks for the style packages of the document as the collection it is open from holds it', async () => {
+    const fetchMock = installFetchMock(baseRoutes());
+
+    await loadPanelData(sendRequest, { ...SAMPLE_DOCUMENT, collection: 'drivepilot/3' });
+
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('suitable-names'))!;
+    expect(JSON.parse(String(call[1]!.body))).toEqual([
+      { projectId: 'elibrary', spaceId: 'Default Space', documentName: 'Cross Link Issue', collection: 'drivepilot/3' },
+    ]);
+  });
+
   it('asks for the style packages of the baseline when the document names no revision of its own', async () => {
     const fetchMock = installFetchMock(baseRoutes());
 

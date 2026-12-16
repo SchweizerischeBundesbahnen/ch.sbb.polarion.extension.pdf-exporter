@@ -23,6 +23,8 @@ export interface DocIdentifier {
   documentName: string;
   /** The revision the item is open at. Without it, the server matches the item as it is in HEAD. */
   revision?: string;
+  /** The collection the item is open from. Without a revision, the server matches the item as the collection holds it. */
+  collection?: string;
 }
 
 /**
@@ -69,6 +71,7 @@ export const toDocIdentifier = (document: DocumentIdentity): DocIdentifier => ({
   ...((document.revision ?? document.baselineRevision)
     ? { revision: document.revision ?? document.baselineRevision }
     : {}),
+  ...(document.collection ? { collection: document.collection } : {}),
 });
 
 /**

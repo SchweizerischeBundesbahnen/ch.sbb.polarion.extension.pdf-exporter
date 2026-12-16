@@ -2230,6 +2230,10 @@
       "DocIdentifier": {
         "description": "Unique document identifier data",
         "properties": {
+          "collection": {
+            "description": "The collection the document is open from, as ExportParams.collection names it. Without a revision, matching queries run at the revision the collection holds the document at",
+            "type": "string"
+          },
           "documentName": {
             "description": "Document name",
             "type": "string"
