@@ -2238,6 +2238,10 @@
             "description": "Project ID",
             "type": "string"
           },
+          "revision": {
+            "description": "The revision the document is open at, or the baseline revision. Matching queries run against HEAD when it is omitted",
+            "type": "string"
+          },
           "spaceId": {
             "description": "Space ID",
             "type": "string"

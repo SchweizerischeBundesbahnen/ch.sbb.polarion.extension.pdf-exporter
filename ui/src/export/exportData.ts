@@ -21,6 +21,8 @@ export interface DocIdentifier {
   spaceId?: string;
   /** Never omitted: the server dereferences it without a null check. */
   documentName: string;
+  /** The revision the item is open at. Without it, the server matches the item as it is in HEAD. */
+  revision?: string;
 }
 
 /**
@@ -64,6 +66,9 @@ export const toDocIdentifier = (document: DocumentIdentity): DocIdentifier => ({
   ...(document.projectId ? { projectId: document.projectId } : {}),
   ...(document.spaceId ? { spaceId: document.spaceId } : {}),
   documentName: document.documentName ?? '',
+  ...((document.revision ?? document.baselineRevision)
+    ? { revision: document.revision ?? document.baselineRevision }
+    : {}),
 });
 
 /**

@@ -69,6 +69,28 @@ describe('loading the panel data', () => {
     ]);
   });
 
+  it('asks for the style packages of the revision the document is open at', async () => {
+    const fetchMock = installFetchMock(baseRoutes());
+
+    await loadPanelData(sendRequest, { ...SAMPLE_DOCUMENT, baselineRevision: '6749', revision: '112' });
+
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('suitable-names'))!;
+    expect(JSON.parse(String(call[1]!.body))).toEqual([
+      { projectId: 'elibrary', spaceId: 'Default Space', documentName: 'Cross Link Issue', revision: '112' },
+    ]);
+  });
+
+  it('asks for the style packages of the baseline when the document names no revision of its own', async () => {
+    const fetchMock = installFetchMock(baseRoutes());
+
+    await loadPanelData(sendRequest, { ...SAMPLE_DOCUMENT, baselineRevision: '6749' });
+
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('suitable-names'))!;
+    expect(JSON.parse(String(call[1]!.body))).toEqual([
+      { projectId: 'elibrary', spaceId: 'Default Space', documentName: 'Cross Link Issue', revision: '6749' },
+    ]);
+  });
+
   it('fails when the style packages cannot be read: there would be nothing to choose from', async () => {
     installFetchMock(routesWith({ method: 'POST', match: /suitable-names/, status: 500 }));
 

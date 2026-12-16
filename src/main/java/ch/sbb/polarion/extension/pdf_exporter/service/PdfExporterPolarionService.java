@@ -116,7 +116,7 @@ public class PdfExporterPolarionService extends PolarionService {
         }
         Collection<SettingName> stylePackageNames = stylePackageSettings.readNames(stylePackageScope);
         List<SettingName> names = stylePackageNames.stream().filter(stylePackageName -> docIdentifiers.stream().allMatch(
-                i -> isStylePackageSuitable(i.getProjectId(), i.getSpaceId(), i.getDocumentName(), stylePackageSettings, stylePackageScope, stylePackageName))).toList();
+                i -> isStylePackageSuitable(i, stylePackageSettings, stylePackageScope, stylePackageName))).toList();
         Map<SettingName, Float> weightsMap = new HashMap<>();
         names.forEach(name -> weightsMap.put(name, stylePackageSettings.read(name.getScope(), SettingId.fromName(name.getName()), null).getWeight()));
         return names.stream().sorted((o1, o2) -> {
@@ -131,7 +131,7 @@ public class PdfExporterPolarionService extends PolarionService {
         String stylePackageScope = ScopeUtils.getScopeFromProject(docIdentifier.getProjectId());
         Collection<SettingName> stylePackageNames = stylePackageSettings.readNames(stylePackageScope);
         List<SettingName> names = stylePackageNames.stream().filter(stylePackageName ->
-                isStylePackageSuitable(docIdentifier.getProjectId(), docIdentifier.getSpaceId(), docIdentifier.getDocumentName(), stylePackageSettings, stylePackageScope, stylePackageName)).toList();
+                isStylePackageSuitable(docIdentifier, stylePackageSettings, stylePackageScope, stylePackageName)).toList();
         Map<SettingName, Float> weightsMap = new HashMap<>();
         names.forEach(name -> weightsMap.put(name, stylePackageSettings.read(name.getScope(), SettingId.fromName(name.getName()), null).getWeight()));
         SettingName mostSuitableName = names.stream().min((o1, o2) -> {
@@ -153,8 +153,7 @@ public class PdfExporterPolarionService extends PolarionService {
                 .anyMatch(projectId -> stylePackageVisibilitySettings.isGlobalStylePackagesHidden(ScopeUtils.getScopeFromProject(projectId)));
     }
 
-    @SuppressWarnings("unchecked")
-    private boolean isStylePackageSuitable(@Nullable String projectId, @Nullable String spaceId, @NotNull String documentName,
+    private boolean isStylePackageSuitable(@NotNull DocIdentifier docIdentifier,
                                            @NotNull StylePackageSettings stylePackageSettings, @NotNull String stylePackageScope, @NotNull SettingName stylePackageName) {
         StylePackageModel model = stylePackageSettings.read(stylePackageScope, SettingId.fromName(stylePackageName.getName()), null);
 
@@ -163,16 +162,19 @@ public class PdfExporterPolarionService extends PolarionService {
         } else {
             IDataService dataService = getTrackerService().getDataService();
             return Stream.of(IModule.PROTO, IRichPage.PROTO, ITestRun.PROTO)
-                    .flatMap(proto -> searchInstancesSafe(dataService, proto, model.getMatchingQuery()))
+                    .flatMap(proto -> searchInstancesSafe(dataService, proto, model.getMatchingQuery(), docIdentifier.getRevision()))
                     .filter(document -> !document.isUnresolvable())
-                    .anyMatch(suitableDocument -> sameDocument(projectId, spaceId, documentName, suitableDocument));
+                    .anyMatch(suitableDocument -> sameDocument(docIdentifier.getProjectId(), docIdentifier.getSpaceId(), docIdentifier.getDocumentName(), suitableDocument));
         }
     }
 
     @SuppressWarnings({"unchecked", "java:S1166"})
-    private Stream<IUniqueObject> searchInstancesSafe(@NotNull IDataService dataService, @NotNull String proto, @NotNull String query) {
+    private Stream<IUniqueObject> searchInstancesSafe(@NotNull IDataService dataService, @NotNull String proto, @NotNull String query, @Nullable String revision) {
         try {
-            return ((Collection<IUniqueObject>) dataService.searchInstances(proto, query, "name")).stream();
+            Collection<IUniqueObject> found = revision != null
+                    ? dataService.searchInstancesInBaseline(proto, query, "name", revision)
+                    : dataService.searchInstances(proto, query, "name");
+            return found.stream();
         } catch (Exception e) {
             return Stream.empty();
         }

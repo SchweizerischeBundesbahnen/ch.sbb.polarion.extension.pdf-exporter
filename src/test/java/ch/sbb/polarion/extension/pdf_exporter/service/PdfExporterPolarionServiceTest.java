@@ -450,6 +450,40 @@ class PdfExporterPolarionServiceTest {
 
     @Test
     @SuppressWarnings("rawtypes")
+    void testStylePackageSuitabilityAtRevision() {
+        IDataService dataService = mock(IDataService.class);
+        when(trackerService.getDataService()).thenReturn(dataService);
+
+        IModule module = mock(IModule.class);
+        when(module.isUnresolvable()).thenReturn(false);
+        when(module.getProjectId()).thenReturn("someProjectId");
+        ILocation location = mock(ILocation.class);
+        when(module.getModuleLocation()).thenReturn(location);
+        when(location.getLocationPath()).thenReturn("space/Doc1");
+        when(dataService.searchInstances(anyString(), eq("status_query"), eq("name"))).thenReturn(new PObjectList(dataService, List.of()));
+        when(dataService.searchInstancesInBaseline(anyString(), eq("status_query"), eq("name"), eq("100"))).thenReturn(new PObjectList(dataService, List.of()));
+        when(dataService.searchInstancesInBaseline(IModule.PROTO, "status_query", "name", "100")).thenReturn(new PObjectList(dataService, List.of(module)));
+
+        String projectId = "someProjectId";
+        Collection<SettingName> settingNames = List.of(
+                SettingName.builder().id("id1").name("byStatus").scope("project/someProjectId/").build(),
+                SettingName.builder().id("id2").name("generic").scope("project/someProjectId/").build()
+        );
+        when(stylePackageSettings.readNames(ScopeUtils.getScopeFromProject(projectId))).thenReturn(settingNames);
+        when(stylePackageSettings.read(eq("project/someProjectId/"), eq(SettingId.fromName("byStatus")), isNull()))
+                .thenReturn(StylePackageModel.builder().weight(10f).matchingQuery("status_query").build());
+        when(stylePackageSettings.read(eq("project/someProjectId/"), eq(SettingId.fromName("generic")), isNull()))
+                .thenReturn(StylePackageModel.builder().weight(5f).build());
+
+        Collection<SettingName> atRevision = service.getSuitableStylePackages(List.of(new DocIdentifier(projectId, "space", "Doc1", "100")));
+        assertEquals(List.of("byStatus", "generic"), atRevision.stream().map(SettingName::getName).toList());
+
+        Collection<SettingName> atHead = service.getSuitableStylePackages(List.of(new DocIdentifier(projectId, "space", "Doc1")));
+        assertEquals(List.of("generic"), atHead.stream().map(SettingName::getName).toList());
+    }
+
+    @Test
+    @SuppressWarnings("rawtypes")
     void testSearchInstancesSafeSwallowsExceptionForUnsupportedPrototype() {
         IDataService dataService = mock(IDataService.class);
         when(trackerService.getDataService()).thenReturn(dataService);
