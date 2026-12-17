@@ -406,6 +406,24 @@ describe('mounting the export dialog', () => {
     });
   });
 
+  it('exports the revision it is told, which a wiki page opened from its history has not in its URL', async () => {
+    window.history.replaceState({}, '', `${window.location.pathname}#/project/elibrary/wiki/Specs/BigDoc`);
+
+    open({ documentType: 'WIKI_PAGE', revision: '30518' });
+    await loaded();
+
+    const fetchMock = globalThis.fetch as unknown as { mock: { calls: [string, RequestInit?][] } };
+    await vi.waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes('export-filename'))).toBe(true),
+    );
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('export-filename'))!;
+    expect(JSON.parse(String(call[1]!.body))).toMatchObject({
+      documentType: 'WIKI_PAGE',
+      locationPath: 'Specs/BigDoc',
+      revision: '30518',
+    });
+  });
+
   it('resolves no location path for a bulk export, whatever the page URL says', async () => {
     // A bulk export addresses each item as it converts it; a path left over from the page would travel in
     // the request the widget reuses for every one of them.
