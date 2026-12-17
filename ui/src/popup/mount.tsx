@@ -43,6 +43,11 @@ export interface OpenExportPopupOptions {
   /** Where the item is. Read from the page URL when not given, which is what happens in Polarion. */
   location?: DocumentIdentity;
   /**
+   * The revision the item is shown at, where the page URL does not say it: a Classic Wiki page opened from its
+   * history keeps the hash of its latest revision, and only the wiki iframe's own URL names the older one.
+   */
+  revision?: string;
+  /**
    * What the dialog reaches outside itself for. Nothing in Polarion passes this - the toolbar buttons want
    * the real endpoints - but the visual references need a dialog that reads no network, the way
    * `mountSidePanel` takes the panel's dependencies for the same reason.
@@ -79,9 +84,10 @@ export function openExportPopup(options: OpenExportPopupOptions = {}): Root {
   // `exportType` is passed on so that a bulk run resolves no location path at all: its items are picked in
   // the widget, not addressed by the page URL, and a path left over from the page would travel in the
   // request the widget then reuses for every item.
-  const location =
+  const pageLocation =
     options.location ??
     toDocumentIdentity(currentDocumentLocation({ documentType: options.documentType, exportType: options.exportType }));
+  const location = options.revision ? { ...pageLocation, revision: options.revision } : pageLocation;
 
   const root = createRoot(container);
   const close = () => {

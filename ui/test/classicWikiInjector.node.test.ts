@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { flushPromises, resetInjectorGlobals, setCurrentScript } from './injectorHarness';
 
 // classic-wiki.js adds the "Export to PDF" button to the toolbar of a Classic Wiki page. Polarion renders that
@@ -25,6 +25,16 @@ const TOOLBAR = `
     <td><div class="enab" title="History">History</div></td>
   </tr></tbody></table></div>`;
 
+/** The toolbar row of a wiki page opened at an older revision from its history: no Edit button. */
+const REVISION_TOOLBAR = `
+  <div id="menuView"><table><tbody><tr>
+    <td>&nbsp;</td>
+    <td><div id="history_back">Show Current</div></td>
+    <td><div id="actionButt" class="enab">&nbsp;</div></td>
+  </tr></tbody></table></div>`;
+
+const REVISION_URL = '/polarion/wiki/bin/viewrev/project/elibrary/page/_default/Wiki?pageTitle=Wiki&rev=30518';
+
 interface FakeFrame {
   frame: HTMLIFrameElement;
   doc: Document;
@@ -33,10 +43,11 @@ interface FakeFrame {
   reload: (path?: string, body?: string) => void;
 }
 
-function fakeFrame(path = WIKI_PATH, body = TOOLBAR): FakeFrame {
+function fakeFrame(url = WIKI_PATH, body = TOOLBAR): FakeFrame {
   const frame = document.createElement('iframe');
   const showMenubar = vi.fn();
-  const win = { location: { pathname: path }, showMenubar };
+  const { pathname, search } = new URL(url, 'http://localhost');
+  const win = { location: { pathname, search }, showMenubar };
   let doc = document.implementation.createHTMLDocument('wiki');
   doc.body.innerHTML = body;
   Object.defineProperty(frame, 'contentWindow', { get: () => win, configurable: true });
@@ -47,8 +58,10 @@ function fakeFrame(path = WIKI_PATH, body = TOOLBAR): FakeFrame {
       return doc;
     },
     showMenubar,
-    reload: (nextPath = WIKI_PATH, nextBody = TOOLBAR) => {
-      win.location.pathname = nextPath;
+    reload: (nextUrl = WIKI_PATH, nextBody = TOOLBAR) => {
+      const next = new URL(nextUrl, 'http://localhost');
+      win.location.pathname = next.pathname;
+      win.location.search = next.search;
       doc = document.implementation.createHTMLDocument('wiki');
       doc.body.innerHTML = nextBody;
       frame.dispatchEvent(new window.Event('load'));
@@ -150,6 +163,39 @@ describe('classic-wiki.js injector', () => {
     fake.frame.dispatchEvent(new window.Event('load'));
 
     expect(fake.doc.querySelectorAll(`#${MARKER_ID}`)).toHaveLength(1);
+  });
+
+  it('adds the button to a wiki page opened at an older revision', async () => {
+    // Polarion keeps the hash of the latest revision; only the iframe is on viewrev, with no Edit button.
+    const fake = fakeFrame(REVISION_URL, REVISION_TOOLBAR);
+    document.body.appendChild(fake.frame);
+    await loadInjector();
+
+    const cell = injected(fake);
+    expect(cell, 'no button in the toolbar of the revision').not.toBeNull();
+    expect(cell!.closest('tr')!.contains(fake.doc.getElementById('history_back'))).toBe(true);
+  });
+
+  it('opens the dialog at the revision the wiki iframe shows', async () => {
+    // The specifier carries a per-page-load timestamp, so it is pinned to mock the module the click imports.
+    vi.spyOn(Date, 'now').mockReturnValue(1);
+    const openExportPopup = vi.fn();
+    vi.doMock('/polarion/pdf-exporter-app/ui/app/assets/export-popup.js?timestamp=1', () => ({ openExportPopup }));
+    onTestFinished(() => {
+      vi.doUnmock('/polarion/pdf-exporter-app/ui/app/assets/export-popup.js?timestamp=1');
+      vi.restoreAllMocks();
+    });
+    const latest = fakeFrame();
+    const older = fakeFrame(REVISION_URL, REVISION_TOOLBAR);
+    document.body.append(latest.frame, older.frame);
+    await loadInjector();
+
+    injected(older)!.querySelector<HTMLElement>('[role="button"]')!.click();
+    injected(latest)!.querySelector<HTMLElement>('[role="button"]')!.click();
+    await vi.waitFor(() => expect(openExportPopup).toHaveBeenCalledTimes(2));
+
+    expect(openExportPopup).toHaveBeenNthCalledWith(1, { documentType: 'WIKI_PAGE', revision: '30518' });
+    expect(openExportPopup).toHaveBeenNthCalledWith(2, { documentType: 'WIKI_PAGE', revision: undefined });
   });
 
   it('leaves an iframe alone that is not a wiki page view', async () => {
