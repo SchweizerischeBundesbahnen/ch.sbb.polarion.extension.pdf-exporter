@@ -50,7 +50,9 @@
     // pdf-exporter 10, docx-exporter 20, the next one 30.
     const TOOLBAR_ORDER = 10;
 
-    const WIKI_VIEW_PATH = '/polarion/wiki/bin/view/';
+    // A page at its latest revision, and a page opened at an older one from its history. The main page's
+    // hash is the same for both, so only the iframe's own `rev` parameter tells them apart.
+    const WIKI_VIEW_PATHS = ['/polarion/wiki/bin/view/', '/polarion/wiki/bin/viewrev/'];
     // The hash of a wiki page, in a project, in the global repository or in a baseline. Polarion
     // renders plan and test run pages of the Classic Wiki kind with the same toolbar, but their hash
     // addresses no wiki page, so the dialog could not export them as one.
@@ -65,9 +67,9 @@
     // What the icon of a Polarion toolbar button looks like until the pointer is over it.
     const ICON_OPACITY = '0.6';
 
-    function openPopup(documentType) {
+    function openPopup(documentType, revision) {
         import(POPUP_MODULE)
-            .then(module => module.openExportPopup({documentType}))
+            .then(module => module.openExportPopup({documentType, revision}))
             .catch(console.error);
     }
     // The Live Report button keeps Polarion's own onclick attribute, so it survives a re-injection by
@@ -217,19 +219,21 @@
     /* ---------------------------------------------------------------------------------------- */
 
     function injectIntoWikiFrame(frame) {
-        let doc, path;
+        let doc, path, revision;
         try {
             doc = frame.contentDocument;
             path = frame.contentWindow.location.pathname;
+            revision = new URLSearchParams(frame.contentWindow.location.search).get('rev') || undefined;
         } catch {
             return; // another origin, or an iframe already removed: not a wiki page
         }
-        if (!wikiButtonEnabled || !doc || !path.startsWith(WIKI_VIEW_PATH)
+        if (!wikiButtonEnabled || !doc || !WIKI_VIEW_PATHS.some(viewPath => path.startsWith(viewPath))
                 || !WIKI_HASH.test(window.location.hash) || doc.getElementById(WIKI_MARKER)) {
             return;
         }
-        // The Edit button is in the toolbar row of every wiki page view, and only there.
-        const row = doc.getElementById('editButt')?.closest('tr');
+        // The toolbar row of a wiki page view holds the Edit button, and the one of an older revision
+        // holds "Show Current" instead.
+        const row = (doc.getElementById('editButt') ?? doc.getElementById('history_back'))?.closest('tr');
         if (!row) {
             return;
         }
@@ -241,12 +245,12 @@
         button.addEventListener('mouseenter', () => { icon.style.opacity = '1'; });
         button.addEventListener('mouseleave', () => { icon.style.opacity = ICON_OPACITY; });
         // The handler stays a function of the main page, so the dialog reads the main page's hash,
-        // which is what addresses the wiki page. The iframe's own URL does not.
-        button.addEventListener('click', () => openPopup('WIKI_PAGE'));
+        // which is what addresses the wiki page. Only the revision comes from the iframe's own URL.
+        button.addEventListener('click', () => openPopup('WIKI_PAGE', revision));
         button.addEventListener('keydown', event => {
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
-                openPopup('WIKI_PAGE');
+                openPopup('WIKI_PAGE', revision);
             }
         });
         // Before the cell which pushes the right-hand buttons to the right, like the native left-hand ones.
