@@ -65,7 +65,6 @@ public class TableAnalyzer {
     private static final Logger logger = Logger.getLogger(TableAnalyzer.class);
 
     private static final String TABLE = "table";
-    private static final String TBODY = "tbody";
     private static final String TR = "tr";
     private static final String TD = "td";
     private static final String TH = "th";
@@ -602,8 +601,8 @@ public class TableAnalyzer {
 
     private void gatherColumnWidths(@NotNull Box tableBox, @NotNull Map<Integer, Integer> columnWidths, @NotNull Gathered gathered, @NotNull List<Integer> rowHeights) {
         gathered.tableWidth = tableBox.getWidth();
-        List<Box> tbody = findChildrenByTag(tableBox, TBODY);
-        List<Box> rows = findChildrenByTag(tbody.isEmpty() ? tableBox : tbody.getFirst(), TR);
+        // Each row group, tbody included, is a TableSectionBox, which findChildrenByTag goes through
+        List<Box> rows = findChildrenByTag(tableBox, TR);
 
         // Analyze all rows to properly handle colspan
         for (Box row : rows) {
