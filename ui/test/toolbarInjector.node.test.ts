@@ -20,6 +20,16 @@ const WIKI_TOOLBAR = `
     <td width="100%">&nbsp;</td>
   </tr></tbody></table></div>`;
 
+/** The toolbar row of a wiki page opened at an older revision from its history: no Edit button. */
+const WIKI_REVISION_TOOLBAR = `
+  <div id="menuView"><table><tbody><tr>
+    <td>&nbsp;</td>
+    <td><div id="history_back">Show Current</div></td>
+    <td><div id="actionButt" class="enab">&nbsp;</div></td>
+  </tr></tbody></table></div>`;
+
+const WIKI_REVISION_URL = '/polarion/wiki/bin/viewrev/project/elibrary/page/_default/Wiki?pageTitle=Wiki&rev=30518';
+
 /** Everything on, which is what an installation that never opened the Appearance page gets. */
 const ALL_ON = {
   liveDocButton: true,
@@ -30,12 +40,13 @@ const ALL_ON = {
   permitted: true,
 };
 
-function fakeWikiFrame(path = WIKI_PATH) {
+function fakeWikiFrame(url = WIKI_PATH, toolbar = WIKI_TOOLBAR) {
   const frame = document.createElement('iframe');
   const showMenubar = vi.fn();
   const doc = document.implementation.createHTMLDocument('wiki');
-  doc.body.innerHTML = WIKI_TOOLBAR;
-  Object.defineProperty(frame, 'contentWindow', { get: () => ({ location: { pathname: path }, showMenubar }) });
+  doc.body.innerHTML = toolbar;
+  const { pathname, search } = new URL(url, 'http://localhost');
+  Object.defineProperty(frame, 'contentWindow', { get: () => ({ location: { pathname, search }, showMenubar }) });
   Object.defineProperty(frame, 'contentDocument', { get: () => doc });
   return { frame, doc, showMenubar };
 }
@@ -168,6 +179,37 @@ describe('toolbar-injector.js', () => {
     expect(cell!.nextElementSibling!.getAttribute('width')).toBe('100%');
     // The main page itself gets nothing: no stylesheet, no button of its own.
     expect(document.querySelectorAll('link[rel="stylesheet"], style')).toHaveLength(0);
+  });
+
+  it('adds the wiki button to a wiki page opened at an older revision', async () => {
+    // Polarion keeps the hash of the latest revision; only the iframe is on viewrev, with no Edit button.
+    const wiki = fakeWikiFrame(WIKI_REVISION_URL, WIKI_REVISION_TOOLBAR);
+    document.body.appendChild(wiki.frame);
+    await load('#/project/elibrary/wiki/Wiki');
+
+    const cell = wiki.doc.getElementById(WIKI_MARKER);
+    expect(cell, 'no button in the toolbar of the revision').not.toBeNull();
+    expect(cell!.closest('tr')!.contains(wiki.doc.getElementById('history_back'))).toBe(true);
+  });
+
+  it('opens the dialog at the revision the wiki iframe shows', async () => {
+    // The specifier carries a per-page-load timestamp, so it is pinned to mock the module the click imports.
+    vi.spyOn(Date, 'now').mockReturnValue(1);
+    const openExportPopup = vi.fn();
+    vi.doMock('/polarion/pdf-exporter-app/ui/app/assets/export-popup.js?timestamp=1', () => ({ openExportPopup }));
+    const latest = fakeWikiFrame();
+    const older = fakeWikiFrame(WIKI_REVISION_URL, WIKI_REVISION_TOOLBAR);
+    document.body.append(latest.frame, older.frame);
+    await load('#/project/elibrary/wiki/Wiki');
+
+    older.doc.querySelector<HTMLElement>(`#${WIKI_MARKER} [role="button"]`)!.click();
+    latest.doc.querySelector<HTMLElement>(`#${WIKI_MARKER} [role="button"]`)!.click();
+    await vi.waitFor(() => expect(openExportPopup).toHaveBeenCalledTimes(2));
+
+    expect(openExportPopup).toHaveBeenNthCalledWith(1, { documentType: 'WIKI_PAGE', revision: '30518' });
+    expect(openExportPopup).toHaveBeenNthCalledWith(2, { documentType: 'WIKI_PAGE', revision: undefined });
+    vi.doUnmock('/polarion/pdf-exporter-app/ui/app/assets/export-popup.js?timestamp=1');
+    vi.restoreAllMocks();
   });
 
   it('expands the wiki tools toolbar only when the project asks for it', async () => {
