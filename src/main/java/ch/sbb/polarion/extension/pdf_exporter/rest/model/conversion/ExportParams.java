@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Data
 @SuperBuilder
@@ -135,12 +136,7 @@ public class ExportParams extends ConversionParams {
     private boolean autoSelectStylePackage;
 
     public @NotNull DocumentType getDocumentType() {
-        DocumentType type = documentType;
-        if (type == null) {
-            type = DocumentType.LIVE_DOC;
-            documentType = type;
-        }
-        return type;
+        return Objects.requireNonNullElse(documentType, DocumentType.LIVE_DOC);
     }
 
     public void overwriteByStylePackage(@NotNull StylePackageModel stylePackageModel) {

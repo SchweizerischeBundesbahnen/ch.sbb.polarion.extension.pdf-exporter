@@ -12,11 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class ExportParamsTest {
 
     @Test
-    void documentTypeDefaultsToLiveDocAndKeepsIt() {
-        ExportParams params = new ExportParams();
-
-        assertEquals(DocumentType.LIVE_DOC, params.getDocumentType());
-        assertEquals(DocumentType.LIVE_DOC, params.getDocumentType());
+    void documentTypeDefaultsToLiveDoc() {
+        assertEquals(DocumentType.LIVE_DOC, new ExportParams().getDocumentType());
     }
 
     @Test
