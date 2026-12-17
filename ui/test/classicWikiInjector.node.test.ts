@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { flushPromises, resetInjectorGlobals, setCurrentScript } from './injectorHarness';
 
 // classic-wiki.js adds the "Export to PDF" button to the toolbar of a Classic Wiki page. Polarion renders that
@@ -181,6 +181,10 @@ describe('classic-wiki.js injector', () => {
     vi.spyOn(Date, 'now').mockReturnValue(1);
     const openExportPopup = vi.fn();
     vi.doMock('/polarion/pdf-exporter-app/ui/app/assets/export-popup.js?timestamp=1', () => ({ openExportPopup }));
+    onTestFinished(() => {
+      vi.doUnmock('/polarion/pdf-exporter-app/ui/app/assets/export-popup.js?timestamp=1');
+      vi.restoreAllMocks();
+    });
     const latest = fakeFrame();
     const older = fakeFrame(REVISION_URL, REVISION_TOOLBAR);
     document.body.append(latest.frame, older.frame);
@@ -192,8 +196,6 @@ describe('classic-wiki.js injector', () => {
 
     expect(openExportPopup).toHaveBeenNthCalledWith(1, { documentType: 'WIKI_PAGE', revision: '30518' });
     expect(openExportPopup).toHaveBeenNthCalledWith(2, { documentType: 'WIKI_PAGE', revision: undefined });
-    vi.doUnmock('/polarion/pdf-exporter-app/ui/app/assets/export-popup.js?timestamp=1');
-    vi.restoreAllMocks();
   });
 
   it('leaves an iframe alone that is not a wiki page view', async () => {
