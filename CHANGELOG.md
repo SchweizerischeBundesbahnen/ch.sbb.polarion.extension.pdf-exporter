@@ -1,5 +1,14 @@
 # Changelog
 
+## [13.14.2](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v13.14.1...v13.14.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* backport style package matching at the opened revision to release-v13 ([#1338](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1338)) ([e7dfa60](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/e7dfa60e81880d156054f6d88a8a017b93fd780a))
+* match style packages against the opened revision of a document ([#1336](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1336)) ([e7dfa60](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/e7dfa60e81880d156054f6d88a8a017b93fd780a))
+* show the Export to PDF button on a wiki page opened at an older revision ([#1346](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1346)) ([e689837](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/e689837367a66fbccafa5c564dfe42f61602a016)), closes [#1345](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1345)
+
 ## [13.14.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v13.14.0...v13.14.1) (2026-12-15)
 
 
