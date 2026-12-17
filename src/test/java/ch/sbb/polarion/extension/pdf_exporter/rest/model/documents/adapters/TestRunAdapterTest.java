@@ -20,6 +20,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -70,6 +71,16 @@ class TestRunAdapterTest {
                 ExportParams.builder().embedAttachments(true).attachmentsFilter("*.pdf").build());
 
         assertEquals(List.of("evidence.pdf", "report.pdf"), embedded(files));
+    }
+
+    @Test
+    void embedsAnAttachmentWhoseNameHasNoExtension() throws Exception {
+        TestRunAdapter adapter = new TestRunAdapter(testRunWith(List.of(attachment("README")), List.of()));
+
+        List<Path> files = adapter.getAttachmentFiles(ExportParams.builder().embedAttachments(true).build());
+
+        assertTrue(files.getFirst().getFileName().toString().startsWith("README"), "The temp file keeps the name");
+        assertEquals(List.of("README"), embedded(files));
     }
 
     @Test

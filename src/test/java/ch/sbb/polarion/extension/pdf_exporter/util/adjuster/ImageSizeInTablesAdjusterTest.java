@@ -123,6 +123,24 @@ class ImageSizeInTablesAdjusterTest {
     }
 
     @Test
+    void testImageOutsideTheRowsIsLimitedToTheWidthOfTablesOnThePage() {
+        String html = """
+                <table>
+                    <caption><img id='test-img' src='wide.jpg' width='2000' height='100' style='width:2000px;'/></caption>
+                    <tr><td>Text</td></tr>
+                </table>
+                """;
+
+        Document doc = Jsoup.parse(html);
+        ConversionParams conversionParams = ConversionParams.builder().build();
+        new ImageSizeInTablesAdjuster(doc, conversionParams).execute();
+
+        CSSDeclarationList cssStyles = parseCss(doc.getElementById("test-img").attr(HtmlTagAttr.STYLE));
+        assertEquals(PaperSizeUtils.getMaxWidthInTables(conversionParams) + Measure.PX, CssUtils.getPropertyValue(cssStyles, ECSSProperty.MAX_WIDTH),
+                "A caption has no column: the image takes the width a table has on the page");
+    }
+
+    @Test
     void testImageWhichStatesNoWidthIsNotEnlargedToTheColumn() {
         String html = """
                 <table>

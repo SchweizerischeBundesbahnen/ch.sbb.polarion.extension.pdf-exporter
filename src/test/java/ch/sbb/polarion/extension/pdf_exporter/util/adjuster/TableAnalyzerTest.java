@@ -240,6 +240,18 @@ class TableAnalyzerTest {
     }
 
     @Test
+    void collapsesTheSpacesOfAnElementWhichWrapsAgainUpToItsFirstWord() {
+        assertEquals(widestWidth("<span style=\"white-space: nowrap\">A <span style=\"white-space: normal\">B</span></span>"),
+                widestWidth("<span style=\"white-space: nowrap\">A <span style=\"white-space: normal\"><b> </b> B</span></span>"), "Three spaces in a row are one");
+    }
+
+    @Test
+    void collapsesTheSpacesOfAnElementWhichWrapsAgainAndHoldsNoWord() {
+        assertEquals(widestWidth("<span style=\"white-space: nowrap\">A B</span>"),
+                widestWidth("<span style=\"white-space: nowrap\">A <span style=\"white-space: normal\"> </span>B</span>"), "Two spaces in a row are one");
+    }
+
+    @Test
     void collapsesTheSpaceOfAnElementWhichWrapsAgainWithTheSpaceAfter() {
         assertEquals(widestWidth("<span style=\"white-space: nowrap\">A<span style=\"white-space: normal\"> </span>B</span>"),
                 widestWidth("<span style=\"white-space: nowrap\">A<span style=\"white-space: normal\"> </span> B</span>"), "Two spaces in a row are one");

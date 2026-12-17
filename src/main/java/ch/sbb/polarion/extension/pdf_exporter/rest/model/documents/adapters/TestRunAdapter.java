@@ -98,8 +98,8 @@ public class TestRunAdapter extends CommonUniqueObjectAdapter {
     private Path createAttachmentTempFile(IAttachmentBase attachment) throws IOException {
         String fileName = attachment.getFileName();
         int dotIndex = fileName.lastIndexOf('.');
-        String baseName = (dotIndex != -1) ? fileName.substring(0, dotIndex) : fileName;
-        String extension = (dotIndex != -1) ? fileName.substring(dotIndex) : "";
+        String baseName = (dotIndex == -1) ? fileName : fileName.substring(0, dotIndex);
+        String extension = (dotIndex == -1) ? "" : fileName.substring(dotIndex);
         Path tempFile = Files.createTempFile(baseName, extension);
         Files.copy(attachment.getDataStream(), tempFile, StandardCopyOption.REPLACE_EXISTING);
         tempFile.toFile().deleteOnExit();

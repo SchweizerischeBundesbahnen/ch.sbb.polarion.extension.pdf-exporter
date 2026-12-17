@@ -65,7 +65,6 @@ public class TableAnalyzer {
     private static final Logger logger = Logger.getLogger(TableAnalyzer.class);
 
     private static final String TABLE = "table";
-    private static final String TBODY = "tbody";
     private static final String TR = "tr";
     private static final String TD = "td";
     private static final String TH = "th";
@@ -340,21 +339,21 @@ public class TableAnalyzer {
                 if (isHiddenWithin(node, element)) {
                     continue;
                 }
-                if (node instanceof Element image && IMG.equals(image.normalName())) {
-                    return;
-                }
-                if (!(node instanceof TextNode text)) {
-                    continue;
-                }
-                if (preservesSpaces(text, element)) {
-                    return;
-                }
-                String rest = LEADING_WHITESPACE.matcher(text.getWholeText()).replaceFirst("");
-                text.text(rest);
-                if (!rest.isEmpty()) {
+                if ((node instanceof Element image && IMG.equals(image.normalName()))
+                        || (node instanceof TextNode text && dropLeadingSpace(text, element))) {
                     return;
                 }
             }
+        }
+
+        /** Drops the leading space of the text. Returns whether the space of the element ends with this text. */
+        private static boolean dropLeadingSpace(@NotNull TextNode text, @NotNull Element element) {
+            if (preservesSpaces(text, element)) {
+                return true;
+            }
+            String rest = LEADING_WHITESPACE.matcher(text.getWholeText()).replaceFirst("");
+            text.text(rest);
+            return !rest.isEmpty();
         }
 
         /** Whether the node is hidden, by itself or by an element between it and the given one around it. */
@@ -602,8 +601,8 @@ public class TableAnalyzer {
 
     private void gatherColumnWidths(@NotNull Box tableBox, @NotNull Map<Integer, Integer> columnWidths, @NotNull Gathered gathered, @NotNull List<Integer> rowHeights) {
         gathered.tableWidth = tableBox.getWidth();
-        List<Box> tbody = findChildrenByTag(tableBox, TBODY);
-        List<Box> rows = findChildrenByTag(!tbody.isEmpty() ? tbody.getFirst() : tableBox, TR);
+        // Each row group, tbody included, is a TableSectionBox, which findChildrenByTag goes through
+        List<Box> rows = findChildrenByTag(tableBox, TR);
 
         // Analyze all rows to properly handle colspan
         for (Box row : rows) {
