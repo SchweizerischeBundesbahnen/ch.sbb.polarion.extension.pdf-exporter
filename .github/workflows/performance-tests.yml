@@ -19,7 +19,7 @@ jobs:
       contents: read
     services:
       weasyprint:
-        image: ghcr.io/schweizerischebundesbahnen/weasyprint-service:latest@sha256:bea2981a487ede4e032c855bd2751a7151c5cf4e6529d9f472868c33009c772d  # zizmor: ignore[unpinned-images]
+        image: ghcr.io/schweizerischebundesbahnen/weasyprint-service:latest@sha256:f4b4041983ae146d26ebad2cd505a55a79f3b54c54d30cf5fe53f0a3a90a166d  # zizmor: ignore[unpinned-images]
         ports: [9080:9080]
     env:
       IO_JFROG_SBB_POLARION_TOKEN: ${{ secrets.IO_JFROG_SBB_POLARION_TOKEN }}
