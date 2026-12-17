@@ -135,10 +135,12 @@ public class ExportParams extends ConversionParams {
     private boolean autoSelectStylePackage;
 
     public @NotNull DocumentType getDocumentType() {
-        if (documentType == null) {
-            documentType = DocumentType.LIVE_DOC;
+        DocumentType type = documentType;
+        if (type == null) {
+            type = DocumentType.LIVE_DOC;
+            documentType = type;
         }
-        return documentType;
+        return type;
     }
 
     public void overwriteByStylePackage(@NotNull StylePackageModel stylePackageModel) {

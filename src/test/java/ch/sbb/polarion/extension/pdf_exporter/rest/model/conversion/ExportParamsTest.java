@@ -12,6 +12,21 @@ import static org.junit.jupiter.api.Assertions.*;
 class ExportParamsTest {
 
     @Test
+    void documentTypeDefaultsToLiveDocAndKeepsIt() {
+        ExportParams params = new ExportParams();
+
+        assertEquals(DocumentType.LIVE_DOC, params.getDocumentType());
+        assertEquals(DocumentType.LIVE_DOC, params.getDocumentType());
+    }
+
+    @Test
+    void documentTypeKeepsTheValueSet() {
+        ExportParams params = ExportParams.builder().documentType(DocumentType.TEST_RUN).build();
+
+        assertEquals(DocumentType.TEST_RUN, params.getDocumentType());
+    }
+
+    @Test
     @SuppressWarnings("java:S5961") // Suppress "Refactor this method to reduce the number of assertions" warning
     void testOverwriteByStylePackage() {
         ExportParams params = ExportParams.builder()
