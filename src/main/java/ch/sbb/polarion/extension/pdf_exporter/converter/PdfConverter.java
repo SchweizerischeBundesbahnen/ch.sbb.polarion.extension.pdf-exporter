@@ -605,7 +605,7 @@ public class PdfConverter {
         String content = placeholderProcessor.replacePlaceholders(documentData, exportParams, css);
         String processed = velocityEvaluator.evaluateVelocityExpressions(documentData, content);
 
-        String cssContent = (exportParams.getDocumentType() != DocumentType.LIVE_DOC) ? appendWikiCss(processed) : processed;
+        String cssContent = (exportParams.getDocumentType() == DocumentType.LIVE_DOC) ? processed : appendWikiCss(processed);
         return htmlProcessor.replaceCssResourcesAsBase64Encoded(cssContent);
     }
 

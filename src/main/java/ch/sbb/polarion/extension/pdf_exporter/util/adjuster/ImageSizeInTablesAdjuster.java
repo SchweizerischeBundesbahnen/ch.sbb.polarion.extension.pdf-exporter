@@ -361,7 +361,7 @@ public class ImageSizeInTablesAdjuster extends AbstractAdjuster {
             maxWidth = totalWidth;
         } else {
             // ... otherwise calculate columns width based on columns count - page width equally divided on columns count, as a fallback. Not ideal but works pretty well for most cases.
-            maxWidth = columnCountBasedWidth != -1 ? columnCountBasedWidth : paramsBasedWidth;
+            maxWidth = columnCountBasedWidth == -1 ? paramsBasedWidth : columnCountBasedWidth;
         }
         return maxWidth;
     }
