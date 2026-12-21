@@ -328,9 +328,20 @@ public class LongWordsAdjuster {
         return position;
     }
 
+    /** Skips the spaces from the given place on, up to a boundary, which no word runs across. */
+    private static int skipSpacesUpToABoundary(@NotNull String text, int index) {
+        int position = index;
+        while (position < text.length() && text.charAt(position) != BOUNDARY && Character.isWhitespace(text.codePointAt(position))) {
+            position += Character.charCount(text.codePointAt(position));
+        }
+        return position;
+    }
+
     /**
      * Where the word which starts at the given place ends: at a space, unless the next word starts with a character
-     * Unicode allows no break before, as in "/-123 /-123", which is one word then.
+     * Unicode allows no break before, as in "/-123 /-123", which is one word then. A boundary ends it, after a space
+     * as well: the {@code <wbr>} an earlier pass gave a table with no room is one, and a word across it would get a
+     * place to break between two text nodes, which neither of them holds.
      */
     private static int endOfWord(@NotNull String text, int start) {
         int position = start;
@@ -340,7 +351,7 @@ public class LongWordsAdjuster {
                 return position;
             }
             if (Character.isWhitespace(codePoint)) {
-                int next = skipSpaces(text, position);
+                int next = skipSpacesUpToABoundary(text, position);
                 if (next >= text.length() || text.charAt(next) == BOUNDARY || NO_BREAK_BEFORE.indexOf(text.codePointAt(next)) < 0) {
                     return position;
                 }
