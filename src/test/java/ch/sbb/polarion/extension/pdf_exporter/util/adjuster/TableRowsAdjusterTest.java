@@ -163,6 +163,20 @@ class TableRowsAdjusterTest {
     }
 
     @Test
+    void breaksTheWordsOfATableIntoShorterPartsAcrossThePlacesToBreakOfTheLongerOnes() {
+        // Fifteen columns leave the table too wide after the first parts, so the next ones are cut across their <wbr>
+        String header = "<tr>" + "<th>Column</th>".repeat(15) + "</tr>";
+        String row = "<tr>" + "<td>x</td>".repeat(14) + "<td>\n             Maintenance             , Safety        </td></tr>";
+        Document document = Jsoup.parse("<table><thead>" + header + "</thead><tbody>" + row + "</tbody></table>");
+        LongWordsAdjuster.addBreakPoints(document);
+
+        new TableRowsAdjuster(document, A4_PORTRAIT).execute();
+
+        assertThat(document.select("td").last().text()).isEqualTo("Maintenance , Safety");
+        assertThat(document.select("td").last().select("wbr")).as("A place to break from more than one pass").hasSizeGreaterThan(1);
+    }
+
+    @Test
     void hyphenatesTheWordsOfATableWithNoRoomInADocumentWithALanguage() {
         // Long compounds leave three columns no room, as the measure does not hyphenate, but WeasyPrint does
         String text = "Die Rechtsschutzversicherungsgesellschaft prüft die Kraftfahrzeughaftpflichtversicherung und das Bundesausbildungsförderungsgesetz.";
