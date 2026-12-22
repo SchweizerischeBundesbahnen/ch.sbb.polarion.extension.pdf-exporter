@@ -14,7 +14,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 
+import java.net.MalformedURLException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -78,7 +80,7 @@ public class WikiRenderer {
         context.setRequest(new XWikiServletRequest(WikiExportRequest.of(parameters)));
 
         URL url = URI.create(System.getProperty("base.url")).toURL(); //is there any better way to get polarion url?
-        context.setURL(url);
+        context.setURL(getPageUrl(url, projectId, locationPath));
         context.setURLFactory(new XWikiServletURLFactory(url, null, null));
 
         // Other extensions add renderers to the rendering engine of the wiki web application, for example api-extender for {velocityV2} regions.
@@ -105,6 +107,20 @@ public class WikiRenderer {
         context.getWiki().prepareResources(context);
 
         return xwiki.getRenderingEngine().renderDocument(document, context);
+    }
+
+    /**
+     * The address of the page view. {@link XWikiDocument#setFullName(String, XWikiContext)} takes the project of a page name without one,
+     * like {@code Space.Page} or {@code Space/Page}, from the address in the context. An address which names no project makes it look
+     * for a page of the repository. Polarion has no API which returns this address: {@code com.polarion.alm.wiki.WikiPlugin} builds
+     * the same one by hand when it renders wiki markup outside a wiki request.
+     */
+    @VisibleForTesting
+    static @NotNull URL getPageUrl(@NotNull URL baseUrl, @NotNull String projectId, @NotNull String locationPath) throws URISyntaxException, MalformedURLException {
+        String project = projectId.isEmpty() ? "" : "project/%s/".formatted(projectId);
+        String path = "%s/bin/view/%spage/%s".formatted(WIKI_CONTEXT_PATH, project, locationPath);
+        // this constructor quotes the characters a path must not contain
+        return new URI(baseUrl.getProtocol(), baseUrl.getAuthority(), path, null, null).toURL();
     }
 
     @VisibleForTesting
