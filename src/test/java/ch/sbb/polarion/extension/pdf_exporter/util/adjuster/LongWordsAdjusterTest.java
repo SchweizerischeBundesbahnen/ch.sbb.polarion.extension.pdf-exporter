@@ -95,6 +95,21 @@ class LongWordsAdjusterTest {
     }
 
     @Test
+    void endsAWordAtThePlaceToBreakAnEarlierPassGaveIt() {
+        // No line may break before the comma, so the first pass breaks "Maintenance" and the comma as one word, between
+        // the spaces. The next pass must not count the word across that <wbr>, or its break falls between two text nodes
+        Document document = Jsoup.parse("<table><tr><td>\n             Maintenance             , Safety        </td></tr></table>");
+        Element table = document.selectFirst("table");
+
+        for (int part : LongWordsAdjuster.CRAMPED_PARTS) {
+            LongWordsAdjuster.addBreakPointsToFit(table, part);
+        }
+
+        assertThat(document.selectFirst("td").html()).isEqualTo("Maint<wbr>enance <wbr> , Safety");
+        assertThat(document.selectFirst("td").text()).as("The text reads as before").isEqualTo("Maintenance , Safety");
+    }
+
+    @Test
     void neverBreaksBetweenTheTwoHalvesOfACharacter() {
         String emoji = "🔴";
         Document document = Jsoup.parse("<table><tr><td>" + "A".repeat(19) + emoji.repeat(25) + "</td></tr></table>");
