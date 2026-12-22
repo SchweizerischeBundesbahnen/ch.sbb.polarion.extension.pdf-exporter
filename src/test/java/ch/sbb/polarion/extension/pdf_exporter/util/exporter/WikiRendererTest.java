@@ -1,6 +1,7 @@
 package ch.sbb.polarion.extension.pdf_exporter.util.exporter;
 
 import com.polarion.alm.server.util.VelocityInstanceFilter;
+import com.polarion.wiki.util.RequestParser;
 import com.xpn.xwiki.XWiki;
 import com.xpn.xwiki.XWikiContext;
 import com.xpn.xwiki.api.spi.IXWikiIntegrationFacade;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.mockito.ArgumentCaptor;
 
@@ -202,6 +204,58 @@ class WikiRendererTest {
 
         assertThat(withBaseUrl(() -> new WikiRenderer().render("project", "_default/Page", null, Map.of("x", "hello")))).isEqualTo("x: [hello]");
         assertThat(withBaseUrl(() -> new WikiRenderer().render("project", "_default/Page", null, null))).isEqualTo("x: [null]");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            // a page of a project: Polarion looks for a page named without a project in that project
+            "project, Space/Page, project/project/page/Space",
+            "project, _default/Page, project/project/page/_default",
+            "project, My Space/My Page, project/project/page/My%20Space",
+            // a page of the repository: Polarion looks for a page named without a project in the repository
+            "'', Space/Page, page/Space",
+    })
+    void theAddressInTheContextTellsPolarionWhereThePageIs(String projectId, String locationPath, String expectedLocation) throws Exception {
+        XWiki xwiki = wikiAppXWiki();
+        XWikiDocument page = new XWikiDocument();
+        when(xwiki.getDocument(anyString(), any(XWikiContext.class))).thenReturn(page);
+        rendersTheLocationPolarionReads(xwiki);
+
+        assertThat(withBaseUrl(() -> new WikiRenderer().render(projectId, locationPath, null, null))).isEqualTo(expectedLocation);
+    }
+
+    @Test
+    void theAddressOfAPageAtARevisionTellsPolarionWhereThePageIs() throws Exception {
+        XWiki xwiki = wikiAppXWiki();
+        when(xwiki.getDocument(any(XWikiDocument.class), eq("1234"), any(XWikiContext.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        rendersTheLocationPolarionReads(xwiki);
+
+        assertThat(withBaseUrl(() -> new WikiRenderer().render("project", "Space/Page", "1234", null))).isEqualTo("project/project/page/Space");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "http://localhost, project, Space/Page, http://localhost/polarion/wiki/bin/view/project/project/page/Space/Page",
+            "https://polarion.example:8443/, project, _default/Page, https://polarion.example:8443/polarion/wiki/bin/view/project/project/page/_default/Page",
+            "http://localhost/polarion, '', Space/Page, http://localhost/polarion/wiki/bin/view/page/Space/Page",
+            "http://localhost, project, My Space/100% {Page}?, http://localhost/polarion/wiki/bin/view/project/project/page/My%20Space/100%25%20%7BPage%7D%3F",
+    })
+    void thePageUrlIsTheOneOfAPageView(String baseUrl, String projectId, String locationPath, String expected) throws Exception {
+        assertThat(WikiRenderer.getPageUrl(new URI(baseUrl).toURL(), projectId, locationPath)).hasToString(expected);
+    }
+
+    /**
+     * The page renders as the location which Polarion's own parser reads from the address in the context.
+     * {@link XWikiDocument#setFullName(String, XWikiContext)} looks for a page named without a project, like {@code Space.Page} or
+     * {@code Space/Page}, in the project of this location. It is not run here: it needs commons-lang, which only Polarion has.
+     */
+    private static void rendersTheLocationPolarionReads(XWiki xwiki) throws Exception {
+        XWikiRenderingEngine engine = mock(XWikiRenderingEngine.class);
+        when(engine.renderDocument(any(XWikiDocument.class), any(XWikiContext.class))).thenAnswer(invocation -> {
+            XWikiContext context = invocation.getArgument(1);
+            return RequestParser.parseQuery(RequestParser.getPathInfo(context), context).get("location");
+        });
+        when(xwiki.getRenderingEngine()).thenReturn(engine);
     }
 
     private static XWiki wikiAppXWiki() {
