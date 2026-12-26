@@ -1,5 +1,34 @@
 # Changelog
 
+## [14.1.2](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v14.1.1...v14.1.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @types/react to v19.3.4 ([2121c56](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/2121c560d27306e89369b2786699c7164b11680d))
+* **deps:** update dependency @vitejs/plugin-react to v6.4.0 ([3e7681c](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/3e7681c3739fed07c93085f2e254f8e7ba981614))
+* **deps:** update dependency eslint to v10.17.0 ([0d3e5ba](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/0d3e5baf166da11832e3dfb19d7f8c89078f2fee))
+* **deps:** update dependency globals to v17.15.1 ([c8e7796](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/c8e77961743420d50d9b9a3399c0507acd7d5484))
+* **deps:** update dependency jsdom to v31.3.0 ([0b7ea34](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/0b7ea3472db3821cebec93dd2e05553bcc46907c))
+* **deps:** update dependency node-html-parser to v9.0.21 ([d29fb83](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/d29fb833ec7f71b84b0e0af4087c6fe782806ee5))
+* **deps:** update dependency node-html-parser to v9.0.22 ([9ec0a61](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/9ec0a610edc01e9c81f88c8a90a87c6d41fa1e8a))
+* **deps:** update dependency node-html-parser to v9.0.23 ([3866e0b](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/3866e0b711cd121a6914484cb3898b45fb4a35a5))
+* **deps:** update dependency org.awaitility:awaitility to v4.4.1 ([f937b39](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/f937b39c6d3ff721efff15b2520e6fd1c72ebdd7))
+* **deps:** update dependency org.dom4j:dom4j to v2.2.0 ([#1333](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1333)) ([d5fcbef](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/d5fcbeffde0e52f1da72b687a0ff0e7c56c91c09))
+* **deps:** update dependency org.mozilla:rhino to v1.9.3 ([5d6cb57](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/5d6cb5797e81fc05ccc25546a4441865903553c6))
+* **deps:** update dependency org.xhtmlrenderer:flying-saucer-core to v10.9.0 ([1201263](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/12012636705b38838e20c60f5c81afba3e7350c5))
+* **deps:** update dependency playwright to v1.66.0 ([#1343](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1343)) ([0eead6a](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/0eead6a7936e9bb9399a39efde9d6dd77ba96514))
+* **deps:** update dependency playwright to v1.66.1 ([b4ae316](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/b4ae316657eaea4912cef5752c9464076fe64b74))
+* **deps:** update dependency prettier to v3.10.3 ([#1348](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1348)) ([a5d6e88](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/a5d6e88e4b72d61153beb1871c6f75d5c327fe93))
+* **deps:** update dependency typescript-eslint to v8.76.0 ([509d03f](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/509d03f8ed65a1e2deaf679a4c87ef731264ecd1))
+* **deps:** update dependency vite to v8.4.3 ([#1349](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1349)) ([3e820fc](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/3e820fc48e194ea8baf90e12321a93e7880e2ae6))
+* **deps:** update dependency vite to v8.4.4 ([a79c05a](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/a79c05a13699b87a227d152728973b24efd7f46e))
+* **deps:** update dependency vite to v8.4.5 ([ad77fd1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/ad77fd16715538cec4677b5e70e4b52c72826324))
+* end a word of a table cell at the place to break an earlier pass… ([#1353](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1353)) ([ebeae7b](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/ebeae7b44463ebd8d5b546f6f70a4f2879dfcecf)), refs [#1351](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1351)
+* find pages named without a project in the export of a wiki page ([#1355](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1355)) ([3537cea](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/3537ceac1d835d22c7e5ad0c78ff1870797ec3d1)), refs [#1350](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1350)
+* match style packages against the opened revision of a document ([#1336](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1336)) ([7dbe54c](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/7dbe54c95d3bc9ac4580f9537fe1f83cd1246446)), refs [#1335](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1335)
+* show the Export to PDF button on a wiki page opened at an older revision ([#1346](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1346)) ([a8f1e7a](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/commit/a8f1e7aa1cfbdb704bd30979474197a228b305c0)), refs [#1345](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/issues/1345)
+
 ## [14.1.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.pdf-exporter/compare/v14.1.0...v14.1.1) (2026-12-15)
 
 
