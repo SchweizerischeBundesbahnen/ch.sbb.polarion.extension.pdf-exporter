@@ -769,6 +769,17 @@ class HtmlProcessorTest {
                 "The work item is kept whole where it fits the landscape page of its area, laid out at the width of that page");
     }
 
+    /** A page break which names a paper size puts the area above it on a page of that size, where more of a work item fits. */
+    @Test
+    void measuresAWorkItemOnThePaperSizeOfItsArea() {
+        Document document = JSoupUtils.parseHtml("<table style=\"page-break-inside:avoid;\"><tr><td><p>" + "A word of text. ".repeat(300) + "</p>"
+                + "<table><tr><td>Cell</td></tr></table></td></tr></table><!--PAGE_BREAK--><!--LANDSCAPE_ABOVE--><!--PAPER_SIZE_ABOVE=A3--><p>A portrait page</p>");
+
+        processor.removePageBreakAvoids(document, ConversionParams.builder().paperSize(PaperSize.A4).orientation(Orientation.PORTRAIT).build());
+
+        assertFalse(document.select("div[style*=break-inside]").isEmpty(), "What does not fit a landscape A4 page fits a landscape A3 one");
+    }
+
     @Test
     void unwrapsAWorkItemWithATableTallerThanAPageSoThatItsTableCanRunAcrossPages() {
         Document document = JSoupUtils.parseHtml("<table style=\"page-break-inside:avoid;\"><tr><td><div class=\"polarion-dle-workitem-basic-0\">Some content</div>"
@@ -1786,6 +1797,68 @@ class HtmlProcessorTest {
         InOrder inOrder = inOrder(spyHtmlProcessor);
         inOrder.verify(spyHtmlProcessor).adjustContentToFitPage(anyString(), argThat((ConversionParams page) -> page.getOrientation() == Orientation.LANDSCAPE), any(PageLayout.class));
         inOrder.verify(spyHtmlProcessor).adjustContentToFitPage(anyString(), argThat((ConversionParams page) -> page.getOrientation() == Orientation.PORTRAIT), any(PageLayout.class));
+    }
+
+    @Test
+    void fitsABlockToThePaperSizeOfItsPageBreak() {
+        HtmlProcessor spyHtmlProcessor = spy(processor);
+        ExportParams exportParams = getExportParams();
+        exportParams.setFitToPage(true);
+
+        spyHtmlProcessor.processPageBrakes("<p>A4</p><!--PAGE_BREAK--><!--PORTRAIT_ABOVE--><p>A3</p><!--PAGE_BREAK--><!--LANDSCAPE_ABOVE--><!--PAPER_SIZE_ABOVE=A3--><p>A4</p>", exportParams);
+
+        InOrder inOrder = inOrder(spyHtmlProcessor);
+        inOrder.verify(spyHtmlProcessor).adjustContentToFitPage(anyString(), argThat((ConversionParams page) -> page.getPaperSize() == PaperSize.A4), any(PageLayout.class));
+        inOrder.verify(spyHtmlProcessor).adjustContentToFitPage(anyString(),
+                argThat((ConversionParams page) -> page.getPaperSize() == PaperSize.A3 && page.getOrientation() == Orientation.LANDSCAPE), any(PageLayout.class));
+        inOrder.verify(spyHtmlProcessor).adjustContentToFitPage(anyString(), argThat((ConversionParams page) -> page.getPaperSize() == PaperSize.A4), any(PageLayout.class));
+    }
+
+    /** A page break which names a paper size prints the section above it on that paper, and the paper size is not carried on below. */
+    @Test
+    void printsTheSectionAboveAPageBreakOnThePaperSizeItNames() {
+        String result = processor.processPageBrakes("<p>One</p><!--PAGE_BREAK--><!--PORTRAIT_ABOVE--><!--PAPER_SIZE_ABOVE=A3--><p>Two</p>"
+                + "<!--PAGE_BREAK--><!--LANDSCAPE_ABOVE--><!--PAPER_SIZE_ABOVE=LEDGER--><p>Three</p><!--PAGE_BREAK--><!--PORTRAIT_ABOVE--><p>Four</p>", getExportParams());
+
+        assertEquals("<style>body {page: portA3;}</style><p>One</p>"
+                + "<div class=\"sbb_page_break landLEDGER\"><p>Two</p></div>"
+                + "<div class=\"sbb_page_break portA4\"><p>Three</p></div>"
+                + "<div class=\"sbb_page_break portA4\"><p>Four</p></div>", result);
+    }
+
+    @Test
+    void aPaperSizeOfAPageBreakIsNoReasonToTurnThePage() {
+        ExportParams exportParams = getExportParams();
+        exportParams.setOrientation(Orientation.LANDSCAPE);
+        exportParams.setPaperSize(PaperSize.A5);
+
+        String result = processor.processPageBrakes("<p>One</p><!--PAGE_BREAK--><!--LANDSCAPE_ABOVE--><!--PAPER_SIZE_ABOVE=A3--><p>Two</p>", exportParams);
+
+        assertEquals("<style>body {page: landA3;}</style><p>One</p><div class=\"sbb_page_break landA5\"><p>Two</p></div>", result);
+    }
+
+    @Test
+    void readsThePaperSizeOfEachArea() {
+        List<String> areas = List.of("<p>One</p>", "<!--PORTRAIT_ABOVE--><!--PAPER_SIZE_ABOVE=B4--><p>Two</p>", "<!--ROTATE_BELOW--><!--PAPER_SIZE_ABOVE=A3--><p>Three</p>",
+                "<!--LANDSCAPE_ABOVE--><!--PAPER_SIZE_ABOVE=A0--><p>Four</p>");
+
+        assertEquals(List.of(PaperSize.B4, PaperSize.A4, PaperSize.A4, PaperSize.A4), HtmlProcessor.paperSizeOfAreas(areas, PaperSize.A4),
+                "Only a page break names a paper size, next to its orientation, and only one this extension knows");
+    }
+
+    /** The page break a cut chapter leaves keeps the paper size it names, as it keeps its orientation. */
+    @Test
+    void keepsThePaperSizeOfThePageBreakACutChapterLeaves() {
+        String html = "<h1><span><span>1</span></span>Chapter 1</h1><p>Text</p><!--PAGE_BREAK--><!--PORTRAIT_ABOVE-->"
+                + "<h1><span><span>2</span></span>Chapter 2</h1><p>Text</p><div><!--PAGE_BREAK--><!--LANDSCAPE_ABOVE--><!--PAPER_SIZE_ABOVE=A3--></div>"
+                + "<!--PAGE_BREAK--><!--PORTRAIT_ABOVE--><h1><span><span>3</span></span>Chapter 3</h1><p>Text</p>";
+        Document document = JSoupUtils.parseHtml(html);
+
+        boolean chaptersCut = processor.cutNotNeededChapters(document, List.of("1", "3"));
+
+        assertTrue(chaptersCut);
+        assertTrue(document.body().html().replaceAll("\\s", "").contains("<!--PAGE_BREAK--><!--LANDSCAPE_ABOVE--><!--PAPER_SIZE_ABOVE=A3--><h1>"),
+                "The marks of the first page break of the cut chapter are put where the chapter was: " + document.body().html());
     }
 
     @Test

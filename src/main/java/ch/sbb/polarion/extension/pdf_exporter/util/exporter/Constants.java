@@ -26,6 +26,14 @@ public final class Constants {
     public static final String ROTATE_BELOW_MARK = "<!--ROTATE_BELOW-->";
     public static final String RESET_BELOW_MARK = "<!--RESET_BELOW-->";
     public static final String BREAK_BELOW_MARK = "<!--BREAK_BELOW-->";
+
+    /**
+     * The start of the mark a page break which names a paper size for the section above it leaves next to the mark of its
+     * orientation, followed by the name of a {@code PaperSize}: {@code <!--PAPER_SIZE_ABOVE=A3-->}. See {@link PageBreakPaperSize}.
+     */
+    public static final String PAPER_SIZE_ABOVE = "PAPER_SIZE_ABOVE=";
+    public static final String PAPER_SIZE_ABOVE_MARK_START = "<!--" + PAPER_SIZE_ABOVE;
+
     public static final String MIME_TYPE_SVG = "image/svg+xml";
 
     /**

@@ -123,6 +123,8 @@ Alternatively (the pre-v13.5 way, deprecated, removed in v15.0.0), the "Export t
 
 A Classic Wiki page works the same way: open it, click "Expand Tools", and the button appears in the page's toolbar.
 
+The extension also adds **Paper Size** to the context menu of a page break in the document editor, next to Polarion's own **Orientation** (see [Paper size of a page break](USER_GUIDE.md#paper-size-of-a-page-break)). It needs no configuration and does not depend on the buttons selected on the **Appearance** page.
+
 #### Removed in v14.0.0: the scriptInjection configuration
 
 Until v14.0.0 each button was switched on by pasting a `<script>` tag into Configuration Properties, and the scripts it named were `js/dle-toolbar.js`, `js/live-reports.js`, `js/classic-wiki.js` and `js/starter.js`. Those scripts no longer exist, and neither does the `PdfExporterStarter.injectToolbar()` global.

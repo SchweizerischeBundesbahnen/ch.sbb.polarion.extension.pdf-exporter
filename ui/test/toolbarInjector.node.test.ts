@@ -110,6 +110,33 @@ describe('toolbar-injector.js', () => {
     expect(fetchMock.mock.calls[0][1]).toEqual({ credentials: 'same-origin' });
   });
 
+  it('loads the paper size menu of page breaks once, whichever buttons the projects ask for', async () => {
+    appearances = {
+      '': ALL_ON,
+      elibrary: { ...ALL_ON, liveDocButton: false, liveReportButton: false, classicWikiButton: false },
+    };
+    await load();
+    window.location.hash = '#/wiki/Home';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await flushPromises();
+
+    const tags = Array.from(document.head.querySelectorAll<HTMLScriptElement>('script[src*="page-break-paper-size"]'));
+    expect(tags.map((tag) => tag.getAttribute('src')!.replace(/=\d+$/, '=now'))).toEqual([
+      '/polarion/pdf-exporter/js/page-break-paper-size.js?timestamp=now',
+    ]);
+  });
+
+  it('reports a paper size menu which did not load, and keeps the buttons', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await load();
+
+    document.head.querySelector('script[src*="page-break-paper-size"]')!.dispatchEvent(new Event('error'));
+
+    expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('failed to load page-break-paper-size.js'));
+    expect(engine.injectToolbarCalls).toHaveLength(2);
+    consoleError.mockRestore();
+  });
+
   it('asks for the global scope outside a project', async () => {
     await load('#/wiki/Home');
 

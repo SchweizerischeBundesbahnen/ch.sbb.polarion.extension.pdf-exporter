@@ -18,6 +18,9 @@
  *
  * Nothing else is put on the page: the buttons use Polarion's own toolbar classes, and the export
  * dialog is a React module which mounts into a shadow root of its own, styles included.
+ *
+ * The "Paper Size" menu of a page break in the document editor is no button and has a script of its own,
+ * page-break-paper-size.js. This one only loads it, being what the loader brings into the page.
  */
 (function () {
     'use strict';
@@ -34,6 +37,7 @@
     // The toolbar engine is a react-sbb-polarion artifact, copied next to this extension's built app.
     const ENGINE_SRC = `${APP_BASE}assets/dle-toolbar-starter.js${timestampParam}`;
     const APPEARANCE_URL = `${EXT_BASE}rest/internal/appearance`;
+    const PAGE_BREAK_SRC = `${EXT_BASE}js/page-break-paper-size.js${timestampParam}`;
 
     const ICON_URL = '/polarion/ria/images/dle/operations/actionPdfExport16.svg';
     const TITLE = 'Export to PDF';
@@ -385,6 +389,20 @@
     }
 
     /* ---------------------------------------------------------------------------------------- */
+    /* The menu of a page break                                                                    */
+    /* ---------------------------------------------------------------------------------------- */
+
+    /** In every project and whichever buttons it asks for: a paper size is part of the document, not of the toolbar. */
+    function loadPageBreakMenu() {
+        const script = document.createElement('script');
+        script.src = PAGE_BREAK_SRC;
+        script.onerror = () => {
+            console.error('pdf-exporter: failed to load page-break-paper-size.js - the paper size of page breaks skipped.');
+        };
+        document.head.appendChild(script);
+    }
+
+    /* ---------------------------------------------------------------------------------------- */
     /* Start                                                                                       */
     /* ---------------------------------------------------------------------------------------- */
 
@@ -414,4 +432,5 @@
 
     window.addEventListener('hashchange', applyCurrentProject);
     applyCurrentProject();
+    loadPageBreakMenu();
 })();

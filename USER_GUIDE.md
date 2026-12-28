@@ -13,6 +13,7 @@
     * [Headings color](#headings-color)
     * [Paper size](#paper-size)
     * [Orientation](#orientation)
+        * [Paper size of a page break](#paper-size-of-a-page-break)
     * [PDF variant](#pdf-variant)
     * [Embed full fonts (no subsetting)](#embed-full-fonts-no-subsetting)
     * [Fit images and tables to page width](#fit-images-and-tables-to-page-width)
@@ -118,6 +119,19 @@ This option serves as a document-wide page orientation setting, either "Portrait
 And then you can specify custom orientation for this page break:
 
 ![Orientation page break](docs/user_guide/img/orientation_page_break.png)
+
+#### Paper size of a page break
+A page break can also give the pages above it a paper size of their own, for example A3 for a section with a wide table.
+Next to **Orientation**, the context menu of a page break has a **Paper Size** submenu that lists the paper sizes of
+the export. **Default** prints the section on the paper size selected for the whole document. The paper size applies to
+the same pages as the orientation of the page break: those from the previous page break, or from the beginning of the
+document, down to this page break. It does not carry over to the pages below it.
+
+The extension adds the menu item by itself, no configuration is needed. Polarion itself does not know about the paper
+size, so:
+* the paper size is stored in the page break, so it is saved with the document and kept when the page break is copied;
+* a style package with custom CSS that defines its own named pages (`@page portA4`, `@page landA4`, ...) also needs
+  the pages of the paper sizes its page breaks use, for example `@page landA3` and `.landA3 {page: landA3}`.
 
 ### PDF variant
 

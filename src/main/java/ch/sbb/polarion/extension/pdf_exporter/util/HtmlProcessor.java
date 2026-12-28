@@ -18,6 +18,7 @@ import ch.sbb.polarion.extension.pdf_exporter.util.adjuster.Hyphenation;
 import ch.sbb.polarion.extension.pdf_exporter.util.adjuster.LongWordsAdjuster;
 import ch.sbb.polarion.extension.pdf_exporter.util.adjuster.TableAnalyzer;
 import ch.sbb.polarion.extension.pdf_exporter.util.adjuster.TableRowsAdjuster;
+import ch.sbb.polarion.extension.pdf_exporter.util.exporter.PageBreakPaperSize;
 import ch.sbb.polarion.extension.pdf_exporter.util.html.HtmlLinksHelper;
 import com.helger.css.decl.CSSDeclarationList;
 import com.helger.css.property.ECSSProperty;
@@ -38,6 +39,7 @@ import org.jsoup.select.NodeTraversor;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -394,7 +396,7 @@ public class HtmlProcessor {
                 // Remember parent element for possible future usage
                 Element parent = currentChapter.heading().parent();
 
-                // Collect first 2 page break comments in the block to remove
+                // Collect the marks of the first page break in the block to remove
                 List<Comment> topPageBreakComments = collectPageBreakComments(currentChapter);
 
                 Node nextChapterNode = removeChapter(currentChapter);
@@ -455,12 +457,16 @@ public class HtmlProcessor {
     /**
      * Recursively collects top PAGE_BREAK related comments from an element and its descendants,
      * but only first 2 of them: <!--PAGE_BREAK--> and next to it like <!--PORTRAIT_ABOVE--> (see {@link ch.sbb.polarion.extension.pdf_exporter.util.exporter.Constants}) for the full list,
-     * the rest won't be relevant as they belong to removed content.
+     * and the paper size which a page break names next to its orientation, if it names one: the rest won't be relevant as they
+     * belong to removed content.
      */
     private void collectPageBreakComments(@NotNull Node node, @NotNull List<Comment> topPageBreakComments) {
         if (topPageBreakComments.size() < 2) {
             if (node instanceof Comment comment && isPageBreakComment(comment)) {
                 topPageBreakComments.add(new Comment(comment.getData()));
+                if (topPageBreakComments.size() == 2 && comment.nextSibling() instanceof Comment paperSize && PageBreakPaperSize.isMark(paperSize)) {
+                    topPageBreakComments.add(new Comment(paperSize.getData()));
+                }
             } else if (node instanceof Element element) {
                 for (Node child : element.childNodes()) {
                     collectPageBreakComments(child, topPageBreakComments);
@@ -838,6 +844,30 @@ public class HtmlProcessor {
     }
 
     /**
+     * The paper size each area between page breaks is printed on: the one the page break below it names for the section above
+     * it (see {@link PageBreakPaperSize}), or the paper size of the export. Unlike the orientation a paper size does not carry
+     * on to the areas below: it is the size of one section, and a wiki block names none.
+     */
+    static @NotNull List<PaperSize> paperSizeOfAreas(@NotNull List<String> areas, PaperSize defaultPaperSize) {
+        List<PaperSize> result = new ArrayList<>();
+        for (int index = 0; index < areas.size(); index++) {
+            PaperSize named = index + 1 < areas.size() ? paperSizeAbove(areas.get(index + 1)) : null;
+            result.add(named != null ? named : defaultPaperSize);
+        }
+        return result;
+    }
+
+    /** The paper size which the marks a page break leads the next area with name for the area above it. */
+    private static @Nullable PaperSize paperSizeAbove(@NotNull String nextArea) {
+        for (String orientationMark : List.of(LANDSCAPE_ABOVE_MARK, PORTRAIT_ABOVE_MARK)) {
+            if (nextArea.startsWith(orientationMark)) {
+                return PageBreakPaperSize.ofLeadingMark(nextArea.substring(orientationMark.length()));
+            }
+        }
+        return null;
+    }
+
+    /**
      * {@link ch.sbb.polarion.extension.pdf_exporter.util.exporter.CustomPageBreakPart} and {@link ch.sbb.polarion.extension.pdf_exporter.util.exporter.CustomWikiBlockPart} insert specific
      * 'marks' into positions where we must place page breaks.
      * The solution below replaces marks with proper html tags and does additional processing.
@@ -859,6 +889,7 @@ public class HtmlProcessor {
         LinkedList<String> areas = new LinkedList<>(Arrays.asList(html.split(PAGE_BREAK_MARK)));
         //we start by using global orientation setting
         Iterator<Boolean> landscapeOfAreas = landscapeOfAreas(areas, exportParams.getOrientation() == Orientation.LANDSCAPE).iterator();
+        Iterator<PaperSize> paperSizeOfAreas = paperSizeOfAreas(areas, exportParams.getPaperSize()).iterator();
         boolean firstArea = true;
 
         //the idea here is to wrap areas with different orientation into divs with correspondent class
@@ -866,6 +897,7 @@ public class HtmlProcessor {
             String area = areas.pollFirst();
             String nextArea = areas.isEmpty() ? null : areas.getFirst();
             boolean landscape = landscapeOfAreas.next();
+            PaperSize paperSize = paperSizeOfAreas.next();
 
             // A page break the document ends with leaves an area which shows nothing, and that is not worth a page.
             // Cut chapters leave such areas anywhere. Without a cut any other area is the page the document asks for, blank or not.
@@ -875,8 +907,8 @@ public class HtmlProcessor {
                 boolean startsWithWikiBlock = area.startsWith(ROTATE_BELOW_MARK) || area.startsWith(RESET_BELOW_MARK) || area.startsWith(BREAK_BELOW_MARK);
                 boolean endsWithWikiBlock = nextArea != null && (nextArea.startsWith(ROTATE_BELOW_MARK) || nextArea.startsWith(RESET_BELOW_MARK) || nextArea.startsWith(BREAK_BELOW_MARK));
 
-                // remove leading comment/mark
-                area = firstArea ? area : area.substring(area.indexOf(">") + 1);
+                // remove leading comment/mark, and the paper size a page break names next to its orientation (read above)
+                area = firstArea ? area : PageBreakPaperSize.withoutLeadingMark(area.substring(area.indexOf(">") + 1));
 
                 // current mark is from wiki block - emulate wiki block opening, otherwise the whole layout will be broken
                 if (startsWithWikiBlock) {
@@ -888,9 +920,9 @@ public class HtmlProcessor {
                 }
 
                 if (exportParams.isFitToPage()) { //here we can make additional areas processing if needed
-                    // A block is fitted to the page it is printed on, which a page break may have turned
+                    // A block is fitted to the page it is printed on, which a page break may have turned or resized
                     ConversionParams page = ConversionParams.builder()
-                            .paperSize(exportParams.getPaperSize())
+                            .paperSize(paperSize)
                             .orientation(landscape ? Orientation.LANDSCAPE : Orientation.PORTRAIT)
                             .build();
                     area = adjustContentToFitPage(area, page, pageLayout.on(PageLayout.Pages.NAMED_PAGE));
@@ -898,7 +930,7 @@ public class HtmlProcessor {
                     area = layFormulaText(area, exportParams);
                 }
 
-                String orientationClass = (landscape ? "land" : "port") + exportParams.getPaperSize();
+                String orientationClass = (landscape ? "land" : "port") + paperSize;
                 if (firstArea) {
                     //instead of wrapping  the first area into div we place on the body specific orientation (IMPORTANT: here we must use page identifiers but luckily in our case they are the same as the class names)
                     //this will prevent weasyprint from creating leading empty page
@@ -1095,10 +1127,11 @@ public class HtmlProcessor {
         removePageBreakAvoids(document, table -> pageWidth, table -> pageHeight);
     }
 
-    /** Each work item is measured on the page of the area it is printed in, which a page break may have turned. */
+    /** Each work item is measured on the page of the area it is printed in, which a page break may have turned or resized. */
     void removePageBreakAvoids(@NotNull Document document, @NotNull ConversionParams page) {
         List<String> areas = hasCustomPageBreaks(document.body().html()) ? Arrays.asList(document.body().html().split(PAGE_BREAK_MARK)) : List.of("");
         List<Boolean> landscapeOfAreas = landscapeOfAreas(areas, page.getOrientation() == Orientation.LANDSCAPE);
+        List<PaperSize> paperSizeOfAreas = paperSizeOfAreas(areas, page.getPaperSize());
 
         Map<Element, ConversionParams> pageOfTable = new IdentityHashMap<>();
         int[] area = {0};
@@ -1106,10 +1139,10 @@ public class HtmlProcessor {
             if (node instanceof Comment comment && PAGE_BREAK.equals(comment.getData())) {
                 area[0]++;
             } else if (node instanceof Element element && HtmlTag.TABLE.equals(element.tagName())) {
-                boolean landscape = landscapeOfAreas.get(Math.min(area[0], landscapeOfAreas.size() - 1));
+                int index = Math.min(area[0], landscapeOfAreas.size() - 1);
                 pageOfTable.put(element, ConversionParams.builder()
-                        .paperSize(page.getPaperSize())
-                        .orientation(landscape ? Orientation.LANDSCAPE : Orientation.PORTRAIT)
+                        .paperSize(paperSizeOfAreas.get(index))
+                        .orientation(landscapeOfAreas.get(index) ? Orientation.LANDSCAPE : Orientation.PORTRAIT)
                         .build());
             }
         }, document.body());
@@ -1360,20 +1393,41 @@ public class HtmlProcessor {
     /**
      * Keeps each short table row on one page. A document with page breaks which may turn the page, marked in its HTML or
      * already made sections of their own as the page break widget of a Live Report makes them, may lay a table out in
-     * either orientation, so its rows are measured against the lower of the two pages. Its tables are measured against
-     * the width the CSS leaves a table on the page.
+     * either orientation, and on any paper size its page breaks name, so its rows are measured against the lowest of those
+     * pages. Its tables are measured against the width the CSS leaves a table on the page.
      */
     public void keepTableRowsWhole(@NotNull Document document, @NotNull ConversionParams conversionParams, boolean customPageBreaks, @NotNull PageLayout pageLayout) {
         ConversionParams page = pageOf(conversionParams);
-        int pageHeight = pageHeight(page, customPageBreaks || !document.select("div." + PAGE_BREAK_SECTION_CLASS).isEmpty());
+        int pageHeight = pageHeight(page, customPageBreaks || !document.select("div." + PAGE_BREAK_SECTION_CLASS).isEmpty(), paperSizesNamedIn(document));
         new TableRowsAdjuster(document, page, pageLayout.widthForATable(page), pageHeight).execute();
     }
 
-    /** The height of the page, or of the lower of its two orientations where a page break may turn it. */
-    private static int pageHeight(@NotNull ConversionParams page, boolean mayTurn) {
-        return mayTurn
-                ? Math.min(PaperSizeUtils.MAX_PORTRAIT_HEIGHTS.get(page.getPaperSize()), PaperSizeUtils.MAX_LANDSCAPE_HEIGHTS.get(page.getPaperSize()))
-                : PaperSizeUtils.getMaxHeight(page);
+    /** The height of the page, or of the lowest page a page break may turn it to or print a section on. */
+    private static int pageHeight(@NotNull ConversionParams page, boolean mayTurn, @NotNull Set<PaperSize> namedPaperSizes) {
+        if (!mayTurn) {
+            return PaperSizeUtils.getMaxHeight(page);
+        }
+        int lowest = lowerOrientation(page.getPaperSize());
+        for (PaperSize paperSize : namedPaperSizes) {
+            lowest = Math.min(lowest, lowerOrientation(paperSize));
+        }
+        return lowest;
+    }
+
+    private static int lowerOrientation(@NotNull PaperSize paperSize) {
+        return Math.min(PaperSizeUtils.MAX_PORTRAIT_HEIGHTS.get(paperSize), PaperSizeUtils.MAX_LANDSCAPE_HEIGHTS.get(paperSize));
+    }
+
+    /** The paper sizes the page breaks of a document name for their sections (see {@link PageBreakPaperSize}). */
+    private static @NotNull Set<PaperSize> paperSizesNamedIn(@NotNull Document document) {
+        Set<PaperSize> result = EnumSet.noneOf(PaperSize.class);
+        NodeTraversor.traverse((node, depth) -> {
+            PaperSize named = node instanceof Comment comment ? PageBreakPaperSize.ofMark(comment) : null;
+            if (named != null) {
+                result.add(named);
+            }
+        }, document);
+        return result;
     }
 
     /** The page an export is laid out on: one which names no paper size or orientation is laid out on a portrait A4. */

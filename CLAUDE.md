@@ -79,8 +79,8 @@
   too, with the row layout of `export-form-layout.css`, so a style package reads the same in all three),
   `ui/src/services/exportContext.ts` (the location hash) and `ui/src/services/conversion.ts` (the convert-job
   protocol). Nothing is loaded across webapps at runtime any more. What is left in `webapp/pdf-exporter` is
-  `js/toolbar-injector.js`, the empty `css/starter.css` trigger and the three HTML templates the Java
-  renderer reads server-side (`sidePanelContent.html`, `pdfTemplate.html`, `headerAndFooter.html`).
+  `js/toolbar-injector.js`, `js/page-break-paper-size.js`, the empty `css/starter.css` trigger and the three HTML
+  templates the Java renderer reads server-side (`sidePanelContent.html`, `pdfTemplate.html`, `headerAndFooter.html`).
 - **The toolbar buttons come from `plugin.xml`, not from `scriptInjection`.** The
   `com.polarion.portal.tomcat.externalJsFile` extension point makes Polarion render a `<script>` tag for
   `external-js/pdf-exporter-ui-loader.js` into `authapp/index.jsp`, the main portal page - and **only**
@@ -102,6 +102,12 @@
   `scriptInjection` line an administrator forgot now only 404s in the browser console. Their marker ids
   live on in `toolbar-injector.js`, so a button one of them left on a cached page is recognised instead
   of being drawn twice.
+- **The paper size of a page break is kept in the page break's macro id** (`params=uid=1|pdfPaperSize=A3`), the only
+  thing Polarion saves of a page break besides its orientation. `js/page-break-paper-size.js`, loaded by
+  `toolbar-injector.js`, adds the "Paper Size" submenu to Polarion's own context menu, `CustomPageBreakPart` passes the
+  size on and `HtmlProcessor` prints the section on it. The script writes the id only right before a save, because undo
+  finds a page break by its id, and then renews the uid of **every** page break of the document, because Polarion would
+  otherwise give the same uid twice, which its REST API refuses. The header of the script explains both.
 - **A Classic Wiki page lives in an iframe nothing injected into the main page reaches.** Polarion renders
   it server-side into a same-origin `/polarion/wiki/bin/view/...` iframe, and the toolbar is inside it. So
   `toolbar-injector.js` runs in the main page and injects into that iframe from outside: a `load` listener per

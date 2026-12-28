@@ -1,5 +1,6 @@
 package ch.sbb.polarion.extension.pdf_exporter.util.exporter;
 
+import ch.sbb.polarion.extension.pdf_exporter.rest.model.conversion.PaperSize;
 import com.polarion.alm.shared.api.utils.html.HtmlContentBuilder;
 import com.polarion.alm.shared.api.utils.html.HtmlFragmentBuilder;
 import com.polarion.alm.shared.api.utils.html.RichTextRenderTarget;
@@ -9,6 +10,7 @@ import com.polarion.alm.shared.rt.document.PartIdGeneratorImpl;
 import com.polarion.alm.shared.rt.parts.impl.readonly.PageBreakPart;
 import lombok.SneakyThrows;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.VisibleForTesting;
 
 import java.lang.reflect.Method;
 
@@ -34,19 +36,29 @@ public class CustomPageBreakPart extends PageBreakPart {
     public void render(@NotNull HtmlBuilder builder, @NotNull RichTextRenderingContext context, int index) {
         RichTextRenderTarget target = context.getRenderTarget();
         if (target.isPdf()) {
-            boolean landscape = Boolean.parseBoolean(this.element.getAttribute().byName("data-is-landscape"));
-
             Method appendFragmentMethod = HtmlBuilder.class.getDeclaredMethod("appendFragment");
             appendFragmentMethod.setAccessible(true);
             HtmlFragmentBuilder fragment = (HtmlFragmentBuilder) appendFragmentMethod.invoke(builder);
 
             Method htmlMethod = HtmlContentBuilder.class.getDeclaredMethod("html", String.class);
             htmlMethod.setAccessible(true);
-            htmlMethod.invoke(fragment, PAGE_BREAK_MARK + (landscape ? LANDSCAPE_ABOVE_MARK : PORTRAIT_ABOVE_MARK));
+            htmlMethod.invoke(fragment, marks());
 
             fragment.finished();
         } else {
             super.render(builder, context, index);
         }
+    }
+
+    /**
+     * The marks this page break leaves: the page break, the orientation of the section above it and, when the page break names
+     * one (see {@link PageBreakPaperSize}), the paper size of that section.
+     */
+    @NotNull
+    @VisibleForTesting
+    String marks() {
+        boolean landscape = Boolean.parseBoolean(this.element.getAttribute().byName("data-is-landscape"));
+        PaperSize paperSize = PageBreakPaperSize.ofPageBreak(this.element.getId());
+        return PAGE_BREAK_MARK + (landscape ? LANDSCAPE_ABOVE_MARK : PORTRAIT_ABOVE_MARK) + (paperSize != null ? PageBreakPaperSize.mark(paperSize) : "");
     }
 }
