@@ -58,7 +58,7 @@ public class CustomPageBreakPart extends PageBreakPart {
     @VisibleForTesting
     String marks() {
         boolean landscape = Boolean.parseBoolean(this.element.getAttribute().byName("data-is-landscape"));
-        PaperSize paperSize = PageBreakPaperSize.ofPageBreak(this.element.getId());
+        PaperSize paperSize = PageBreakPaperSize.named(this.element.getAttribute().byName(PageBreakPaperSize.ATTRIBUTE));
         return PAGE_BREAK_MARK + (landscape ? LANDSCAPE_ABOVE_MARK : PORTRAIT_ABOVE_MARK) + (paperSize != null ? PageBreakPaperSize.mark(paperSize) : "");
     }
 }

@@ -843,6 +843,27 @@
         ]
       }
     },
+    "/api/page-break-paper-size/available": {
+      "get": {
+        "operationId": "isPageBreakPaperSizeAvailable",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "Whether the paper size of a page break can be offered"
+          }
+        },
+        "summary": "Tells whether Polarion keeps the paper size of a page break when it saves a Live Document",
+        "tags": [
+          "Utility resources"
+        ]
+      }
+    },
     "/api/permissions/export": {
       "get": {
         "operationId": "getExportPermission",

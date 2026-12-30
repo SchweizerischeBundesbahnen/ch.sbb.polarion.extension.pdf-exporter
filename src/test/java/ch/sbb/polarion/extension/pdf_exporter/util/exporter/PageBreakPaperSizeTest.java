@@ -17,29 +17,16 @@ class PageBreakPaperSizeTest {
 
     @ParameterizedTest
     @EnumSource(PaperSize.class)
-    void readsThePaperSizeAPageBreakIdNames(PaperSize paperSize) {
-        assertEquals(paperSize, PageBreakPaperSize.ofPageBreak("polarion_wiki macro name=page_break;params=uid=1|pdfPaperSize=" + paperSize.name()));
-    }
-
-    @Test
-    void readsThePaperSizeWhereverItStandsAmongTheParameters() {
-        assertEquals(PaperSize.A3, PageBreakPaperSize.ofPageBreak("polarion_wiki macro name=page_break;params=pdfPaperSize=A3|uid=7"));
+    void readsThePaperSizeAPageBreakNames(PaperSize paperSize) {
+        assertEquals(paperSize, PageBreakPaperSize.named(paperSize.name()));
     }
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(strings = {
-            "",
-            "polarion_wiki macro name=page_break",
-            "polarion_wiki macro name=page_break;params=uid=1",
-            "polarion_wiki macro name=page_break;params=uid=1|pdfPaperSize=",
-            "polarion_wiki macro name=page_break;params=uid=1|pdfPaperSize=a3",
-            "polarion_wiki macro name=page_break;params=uid=1|pdfPaperSize=A0",
-            "polarion_wiki macro name=page_break;params=uid=1|otherPdfPaperSize=A3"
-    })
-    void namesNoPaperSizeWhereTheIdNamesNoKnownOne(String pageBreakId) {
+    @ValueSource(strings = {"", "a3", "A0"})
+    void namesNoPaperSizeWhereThePageBreakNamesNoKnownOne(String name) {
         // A name it does not know is no reason to fail an export: the section is printed on the paper size of the export
-        assertNull(PageBreakPaperSize.ofPageBreak(pageBreakId));
+        assertNull(PageBreakPaperSize.named(name));
     }
 
     @Test

@@ -13,9 +13,12 @@ import ch.sbb.polarion.extension.pdf_exporter.settings.LocalizationSettings;
 import ch.sbb.polarion.extension.pdf_exporter.settings.StylePackageSettings;
 import ch.sbb.polarion.extension.pdf_exporter.settings.StylePackageVisibilitySettings;
 import ch.sbb.polarion.extension.pdf_exporter.settings.WebhooksSettings;
+import ch.sbb.polarion.extension.pdf_exporter.weaving.PageBreakWeavingHook;
 import com.polarion.alm.ui.server.forms.extensions.IFormExtension;
 import com.polarion.core.util.logging.Logger;
 import org.osgi.framework.BundleContext;
+import org.osgi.framework.ServiceRegistration;
+import org.osgi.framework.hooks.weaving.WeavingHook;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -23,6 +26,17 @@ import java.util.Map;
 @SuppressWarnings("unused")
 public class ExtensionBundleActivator extends GenericBundleActivator {
     private final Logger logger = Logger.getLogger(ExtensionBundleActivator.class);
+
+    private ServiceRegistration<WeavingHook> weavingHook;
+
+    /**
+     * The weaving hook must exist before Polarion loads the class it weaves. {@link #onStart(BundleContext)} runs later, when the platform is ready.
+     */
+    @Override
+    public void start(BundleContext context) {
+        weavingHook = PageBreakWeavingHook.register(context);
+        super.start(context);
+    }
 
     @Override
     protected void onStart(BundleContext context) {
@@ -38,6 +52,10 @@ public class ExtensionBundleActivator extends GenericBundleActivator {
     public void stop(BundleContext context) {
         PdfConverterJobsService.shutdown();
         super.stop(context);
+        if (weavingHook != null) {
+            weavingHook.unregister();
+            weavingHook = null;
+        }
     }
 
     private void initializeFeatures() {

@@ -102,12 +102,13 @@
   `scriptInjection` line an administrator forgot now only 404s in the browser console. Their marker ids
   live on in `toolbar-injector.js`, so a button one of them left on a cached page is recognised instead
   of being drawn twice.
-- **The paper size of a page break is kept in the page break's macro id** (`params=uid=1|pdfPaperSize=A3`), the only
-  thing Polarion saves of a page break besides its orientation. `js/page-break-paper-size.js`, loaded by
-  `toolbar-injector.js`, adds the "Paper Size" submenu to Polarion's own context menu, `CustomPageBreakPart` passes the
-  size on and `HtmlProcessor` prints the section on it. The script writes the id only right before a save, because undo
-  finds a page break by its id, and then renews the uid of **every** page break of the document, because Polarion would
-  otherwise give the same uid twice, which its REST API refuses. The header of the script explains both.
+- **The paper size of a page break needs a woven Polarion class.** It is the attribute `data-pdf-paper-size`, which
+  `js/page-break-paper-size.js`, loaded by `toolbar-injector.js`, sets from a "Paper Size" submenu in Polarion's own
+  context menu. The server drops attributes it does not know, so `PageBreakPartWeaver` weaves Polarion's `PageBreakPart`
+  (`render` and `merge`) through an OSGi `WeavingHook`. Equinox weaves a class only when it loads it, so the first install
+  needs a Polarion restart. Without the weave the next save of a document drops its paper sizes: the script asks
+  `/rest/internal/page-break-paper-size/available` and hides the submenu then. `CustomPageBreakPart` passes the size on
+  and `HtmlProcessor` prints the section on it.
 - **A Classic Wiki page lives in an iframe nothing injected into the main page reaches.** Polarion renders
   it server-side into a same-origin `/polarion/wiki/bin/view/...` iframe, and the toolbar is inside it. So
   `toolbar-injector.js` runs in the main page and injects into that iframe from outside: a `load` listener per

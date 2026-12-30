@@ -83,6 +83,8 @@
              "javax.annotation" - so the extension jar counts as one incompatible file and Polarion
              refuses to start. See renovate.json. -->
         <tika.version>3.4.0</tika.version>
+        <asm.version>9.9.1</asm.version>
+        <osgi-resource.version>1.0.1</osgi-resource.version>
         <ph-css.version>8.4.1</ph-css.version>
         <commons-text.version>1.15.0</commons-text.version>
         <verapdf.version>1.30.4</verapdf.version>
@@ -102,11 +104,14 @@
             net.bytebuddy.byte-buddy
             org.apache.tika.patched;resolution:=optional
             org.apache.tika;resolution:=optional
+            org.objectweb.asm (weaves PageBreakPart, see PageBreakPartWeaver)
             org.apache.httpcomponents.httpclient, org.apache.httpcomponents.httpcore (used by
               CustomResourceUrlResolver to pin a request to the addresses ResourceUrlPolicy vetted)
         -->
-        <maven-jar-plugin.Require-Bundle.extension>com.polarion.alm.wiki,org.jsoup,net.bytebuddy.byte-buddy,org.apache.tika.patched;resolution:=optional,org.apache.tika;resolution:=optional,org.apache.httpcomponents.httpclient,org.apache.httpcomponents.httpcore</maven-jar-plugin.Require-Bundle.extension>
+        <maven-jar-plugin.Require-Bundle.extension>com.polarion.alm.wiki,org.jsoup,net.bytebuddy.byte-buddy,org.objectweb.asm,org.apache.tika.patched;resolution:=optional,org.apache.tika;resolution:=optional,org.apache.httpcomponents.httpclient,org.apache.httpcomponents.httpcore</maven-jar-plugin.Require-Bundle.extension>
         <maven-jar-plugin.Require-Bundle>${maven-jar-plugin.Require-Bundle.common},${maven-jar-plugin.Require-Bundle.extension}</maven-jar-plugin.Require-Bundle>
+        <!-- The weaving hook API comes from the Equinox system bundle -->
+        <maven-jar-plugin.Import-Package>org.osgi.framework,org.osgi.framework.hooks.weaving</maven-jar-plugin.Import-Package>
         <!-- How many test classes run at once with WeasyPrint -->
         <tests.parallelism>4</tests.parallelism>
     </properties>
@@ -384,6 +389,22 @@
             <artifactId>net.bytebuddy.byte-buddy_1.18.3</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
+        </dependency>
+
+        <!-- Polarion ships the same version as the bundle org.objectweb.asm -->
+        <dependency>
+            <groupId>org.ow2.asm</groupId>
+            <artifactId>asm</artifactId>
+            <version>${asm.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Mockito needs it to mock WovenClass, whose BundleWiring extends org.osgi.resource.Wiring -->
+        <dependency>
+            <groupId>org.osgi</groupId>
+            <artifactId>org.osgi.resource</artifactId>
+            <version>${osgi-resource.version}</version>
+            <scope>test</scope>
         </dependency>
 
         <!--  3rd-party libraries to be packaged into resulting jar  -->

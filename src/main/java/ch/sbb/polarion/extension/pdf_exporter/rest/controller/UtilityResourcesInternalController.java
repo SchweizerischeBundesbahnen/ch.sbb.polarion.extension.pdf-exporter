@@ -16,6 +16,7 @@ import ch.sbb.polarion.extension.pdf_exporter.service.PdfExporterPolarionService
 import ch.sbb.polarion.extension.generic.service.PolarionCollectionExecutor;
 import ch.sbb.polarion.extension.pdf_exporter.util.DocumentFileNameHelper;
 import ch.sbb.polarion.extension.pdf_exporter.util.EnumValuesProvider;
+import ch.sbb.polarion.extension.pdf_exporter.weaving.PageBreakWeavingHook;
 import com.polarion.alm.shared.api.model.document.DocumentReference;
 import com.polarion.alm.shared.api.transaction.TransactionalExecutor;
 import com.polarion.alm.tracker.model.IModule;
@@ -151,6 +152,19 @@ public class UtilityResourcesInternalController {
     )
     public String getFileName(ExportParams exportParams) {
         return new DocumentFileNameHelper().getDocumentFileName(exportParams);
+    }
+
+    @GET
+    @Path("/page-break-paper-size/available")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Tells whether Polarion keeps the paper size of a page break when it saves a Live Document",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Whether the paper size of a page break can be offered",
+                            content = @Content(schema = @Schema(implementation = Boolean.class)))
+            }
+    )
+    public boolean isPageBreakPaperSizeAvailable() {
+        return PageBreakWeavingHook.isWoven();
     }
 
     @GET

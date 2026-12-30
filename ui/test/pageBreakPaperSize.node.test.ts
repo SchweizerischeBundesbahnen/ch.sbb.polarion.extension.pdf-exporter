@@ -2,24 +2,16 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { globals, resetInjectorGlobals } from './injectorHarness';
 
 // page-break-paper-size.js adds "Paper Size" to the context menu of a page break in Polarion's document
-// editor, and saves the choice as a parameter of the page break's id, which is all Polarion saves of it
-// next to its orientation (see the header of the script). These tests draw the parts of the editor it
-// relies on the way Polarion draws them: the page break in the editor's iframe, the menu as a GWT menu bar
-// in a popup appended to the main page, its Orientation submenu as a second popup.
+// editor, and keeps the choice in an attribute of the page break (see the header of the script). These tests
+// draw the parts of the editor it relies on the way Polarion draws them: the page break in the editor's iframe,
+// the menu as a GWT menu bar in a popup appended to the main page, its Orientation submenu as a second popup.
 //
 // The script is loaded once for the whole file: what it listens to - the main page, its body - outlives the
 // reset of the page between tests, so a second copy would answer the same menu as the first.
 //
 // The import specifier must be written out in full at every call site - see injectorHarness.ts.
 
-interface PaperSizeApi {
-  paperSizeOf: (id: string | null) => string | null;
-  withPaperSize: (id: string, size: string | null) => string;
-}
-
 const PAGE_BREAK_ID = 'polarion_wiki macro name=page_break;params=uid=1';
-
-const api = (): PaperSizeApi => globals().pdfExporterPageBreakPaperSize as PaperSizeApi;
 
 const load = async (): Promise<void> => {
   await import('../../src/main/resources/webapp/pdf-exporter/js/page-break-paper-size.js');
@@ -29,39 +21,16 @@ const mouse = (type: string, target: EventTarget): void => {
   target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
 };
 
-/** The editor's iframe with page breaks in it, which the pointer has gone over, as it does before a click in it. */
-const editorWithPageBreaks = (ids: string[], landscape = false): HTMLElement[] => {
+/** The editor's iframe with a page break in it, which the pointer has gone over, as it does before a click in it. */
+const editorWithAPageBreak = (paperSize: string | null = null, landscape = false): HTMLElement => {
   const frame = document.createElement('iframe');
   frame.className = 'polarion-dle-RichTextArea';
   document.body.appendChild(frame);
   const editor = frame.contentDocument!;
-  editor.body.innerHTML = ids
-    .map(
-      (id) =>
-        `<div class="polarion-dle-pageBreak" id="${id}" data-is-landscape="${landscape}"><img id="polarion_type_icon"></div>`,
-    )
-    .join('');
+  const attribute = paperSize === null ? '' : ` data-pdf-paper-size="${paperSize}"`;
+  editor.body.innerHTML = `<div class="polarion-dle-pageBreak" id="${PAGE_BREAK_ID}" data-is-landscape="${landscape}"${attribute}><img id="polarion_type_icon"></div>`;
   mouse('mouseover', frame);
-  return Array.from(editor.querySelectorAll<HTMLElement>('.polarion-dle-pageBreak'));
-};
-
-const editorWithAPageBreak = (id = PAGE_BREAK_ID, landscape = false): HTMLElement =>
-  editorWithPageBreaks([id], landscape)[0];
-
-/** A button of the editor's toolbar, which is in the main page. */
-const toolbarButton = (icon: string): HTMLElement => {
-  const button = document.createElement('button');
-  button.className = 'polarion-dle-toolbar-Button polarion-dle-toolbar-Button-enabled';
-  button.innerHTML = `<img src="/polarion/ria/images/dle/${icon}.png">`;
-  document.body.appendChild(button);
-  return button;
-};
-
-const press = (target: Window | Document, keyCode: number, modifiers: KeyboardEventInit = {}): void => {
-  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...modifiers });
-  // What Polarion reads of a key, and what KeyboardEventInit has no name for
-  Object.defineProperty(event, 'keyCode', { value: keyCode });
-  target.dispatchEvent(event);
+  return editor.querySelector<HTMLElement>('.polarion-dle-pageBreak')!;
 };
 
 const menuItem = (label: string, submenu: boolean, disabled = false): string =>
@@ -128,12 +97,19 @@ const openContextMenu = ({
 /** The mutation observer reports an added popup in a microtask. */
 const flushObserver = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
+/** Loads the script with the server's answer to whether it keeps the paper size of a page break. */
+const loadWhere = async (available: unknown, status = 200): Promise<void> => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(available), { status })));
+  await load();
+  await flushObserver();
+  vi.unstubAllGlobals();
+};
+
 const paperSizeRow = (popup: HTMLElement): HTMLElement | null =>
   popup.querySelector<HTMLElement>('#pdf-exporter-paper-size');
 
 const paperSizeMenu = (): HTMLElement | null => document.getElementById('pdf-exporter-paper-size-menu');
 
-/** The paper size chosen since the last save: null when none was, empty for Default. */
 const chosen = (pageBreak: HTMLElement): string | null => pageBreak.getAttribute('data-pdf-paper-size');
 
 const choice = (label: string): HTMLElement =>
@@ -147,7 +123,7 @@ describe('page-break-paper-size.js', () => {
   beforeAll(async () => {
     vi.resetModules();
     delete globals().pdfExporterPageBreakPaperSize;
-    await load();
+    await loadWhere(true);
   });
 
   beforeEach(() => {
@@ -160,47 +136,14 @@ describe('page-break-paper-size.js', () => {
   });
 
   it('is loaded once however often its tag is', async () => {
-    const first = api();
     vi.resetModules();
+    const fetchAgain = vi.fn();
+    vi.stubGlobal('fetch', fetchAgain);
 
     await load();
 
-    expect(api()).toBe(first);
-  });
-
-  describe('the paper size in the id of a page break', () => {
-    it('reads the paper size the id names', () => {
-      expect(api().paperSizeOf(`${PAGE_BREAK_ID}|pdfPaperSize=A3`)).toBe('A3');
-      expect(api().paperSizeOf('polarion_wiki macro name=page_break;params=pdfPaperSize=JIS_B4|uid=2')).toBe('JIS_B4');
-    });
-
-    it.each([
-      null,
-      '',
-      PAGE_BREAK_ID,
-      'polarion_wiki macro name=page_break',
-      `${PAGE_BREAK_ID}|pdfPaperSize=A0`,
-      `${PAGE_BREAK_ID}|pdfPaperSize=a3`,
-    ])('reads no paper size from %s', (id) => {
-      expect(api().paperSizeOf(id)).toBeNull();
-    });
-
-    it('sets the paper size and keeps every other parameter', () => {
-      expect(api().withPaperSize(PAGE_BREAK_ID, 'A3')).toBe(`${PAGE_BREAK_ID}|pdfPaperSize=A3`);
-      expect(api().withPaperSize(`${PAGE_BREAK_ID}|pdfPaperSize=A3|other=1`, 'B4')).toBe(
-        `${PAGE_BREAK_ID}|other=1|pdfPaperSize=B4`,
-      );
-      expect(api().withPaperSize('polarion_wiki macro name=page_break', 'A3')).toBe(
-        'polarion_wiki macro name=page_break;params=pdfPaperSize=A3',
-      );
-    });
-
-    it('removes the paper size, and the parameters with it when it was the only one', () => {
-      expect(api().withPaperSize(`${PAGE_BREAK_ID}|pdfPaperSize=A3`, null)).toBe(PAGE_BREAK_ID);
-      expect(api().withPaperSize('polarion_wiki macro name=page_break;params=pdfPaperSize=A3', null)).toBe(
-        'polarion_wiki macro name=page_break',
-      );
-    });
+    expect(fetchAgain).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   describe('the context menu of a page break', () => {
@@ -226,7 +169,7 @@ describe('page-break-paper-size.js', () => {
     });
 
     it('shows the paper sizes on hover, with a checkmark at the one the page break has', async () => {
-      mouse('mousedown', editorWithAPageBreak(`${PAGE_BREAK_ID}|pdfPaperSize=A3`));
+      mouse('mousedown', editorWithAPageBreak('A3'));
       const { popup } = openContextMenu();
       await flushObserver();
 
@@ -305,7 +248,7 @@ describe('page-break-paper-size.js', () => {
     ])(
       'sets a paper size and picks the orientation the page break has (landscape: %s), which is what makes the editor save it',
       async (landscape, orientation) => {
-        const pageBreak = editorWithAPageBreak(PAGE_BREAK_ID, landscape);
+        const pageBreak = editorWithAPageBreak(null, landscape);
         mouse('mousedown', pageBreak);
         const { popup, picked } = openContextMenu();
         await flushObserver();
@@ -319,7 +262,7 @@ describe('page-break-paper-size.js', () => {
       },
     );
 
-    // Undo finds the page break by its id, and puts back the element as it was when the command started
+    // Undo puts back the element as it was when the command started
     it('leaves the id as it is, and the page break without the paper size until the command is done', async () => {
       const pageBreak = editorWithAPageBreak();
       const before = pageBreak.outerHTML;
@@ -336,7 +279,7 @@ describe('page-break-paper-size.js', () => {
     });
 
     it('has the checkmark at the paper size chosen, before it is saved', async () => {
-      const pageBreak = editorWithAPageBreak(`${PAGE_BREAK_ID}|pdfPaperSize=A3`);
+      const pageBreak = editorWithAPageBreak('A3');
       const checked = async (): Promise<string | undefined> => {
         document.querySelectorAll('.polarion-dle-TypeIconContextPopup').forEach((open) => open.remove());
         mouse('mousedown', pageBreak);
@@ -355,7 +298,7 @@ describe('page-break-paper-size.js', () => {
     });
 
     it('takes the paper size away with Default', async () => {
-      const pageBreak = editorWithAPageBreak(`${PAGE_BREAK_ID}|pdfPaperSize=A3`);
+      const pageBreak = editorWithAPageBreak('A3');
       mouse('mousedown', pageBreak);
       const { popup, picked } = openContextMenu();
       await flushObserver();
@@ -363,7 +306,7 @@ describe('page-break-paper-size.js', () => {
 
       mouse('click', choice('Default'));
 
-      expect(chosen(pageBreak)).toBe('');
+      expect(chosen(pageBreak)).toBeNull();
       expect(picked).toEqual(['Portrait']);
     });
 
@@ -394,137 +337,37 @@ describe('page-break-paper-size.js', () => {
     });
   });
 
-  describe('a save of the document', () => {
-    // Polarion numbers the page breaks a save adds, and to Polarion one with another id is an added one. It
-    // compares whole ids while it does, so it would give uid=1 to a page break with a paper size next to the one
-    // with uid=1 and none, which its REST API then takes for the same part of the document twice.
-    const PARAMS = 'polarion_wiki macro name=page_break;params=';
-    const KEY_S = 83;
-    const KEY_A = 65;
-
-    const paramsOf = (pageBreaks: HTMLElement[]): string[] =>
-      pageBreaks.map((pageBreak) => pageBreak.id.substring(PARAMS.length));
-
-    /** The parameters with every uid the next save replaces written as "new", once each of them is known to differ. */
-    const named = (pageBreaks: HTMLElement[]): string[] => {
-      const uids = paramsOf(pageBreaks).map((params) => /uid=([^|]*)/.exec(params)![1]);
-      expect(new Set(uids).size).toBe(uids.length);
-      return paramsOf(pageBreaks).map((params) => params.replace(/uid=paperSize\d+/, 'uid=new'));
-    };
-
-    const editor = (...params: string[]): HTMLElement[] => editorWithPageBreaks(params.map((each) => PARAMS + each));
-
-    it.each<[string, (pageBreaks: HTMLElement[]) => void]>([
-      ['the button of the toolbar', () => mouse('click', toolbarButton('save').querySelector('img')!)],
-      ['Ctrl+S in the editor', ([first]) => press(first.ownerDocument.defaultView!, KEY_S, { ctrlKey: true })],
-      ['Cmd+S in the main page', () => press(window, KEY_S, { metaKey: true })],
-    ])('has all page breaks numbered together, by %s', (_, save) => {
-      const pageBreaks = editor('uid=1', 'uid=client1', 'uid=3|pdfPaperSize=A3', 'uid=4|other=1');
-
-      save(pageBreaks);
-
-      expect(named(pageBreaks)).toEqual(['uid=new', 'uid=new', 'uid=new|pdfPaperSize=A3', 'uid=new|other=1']);
-    });
-
-    it('writes the paper sizes chosen into the ids, and has all page breaks numbered together for it', () => {
-      const pageBreaks = editor(
-        'uid=1',
-        'uid=2|pdfPaperSize=A3',
-        'uid=3|pdfPaperSize=A3|other=1',
-        'uid=4|pdfPaperSize=B4',
+  // Without the woven PageBreakPart, the server drops the paper sizes with the next save. What the first copy of the script
+  // listens to is still there, so these tests hand a menu to the observer of a second copy.
+  describe('a server which does not keep the paper size', () => {
+    it.each<[string, unknown, number]>([
+      ['says so', false, 200],
+      ['answers with an error', 'no', 500],
+    ])('is offered none when it %s', async (_, available, status) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const observed: MutationCallback[] = [];
+      vi.stubGlobal(
+        'MutationObserver',
+        class {
+          constructor(callback: MutationCallback) {
+            observed.push(callback);
+          }
+          observe(): void {}
+        },
       );
-      ['A3', 'B4', ''].forEach((size, index) => pageBreaks[index].setAttribute('data-pdf-paper-size', size));
+      vi.resetModules();
+      delete globals().pdfExporterPageBreakPaperSize;
+      await loadWhere(available, status);
+      mouse('mousedown', editorWithAPageBreak());
+      const popup = document.createElement('div');
+      popup.className = 'polarion-dle-TypeIconContextPopup';
+      popup.innerHTML = `<div role="menubar"><table><tbody>${menuItem('Delete', false)}${menuItem('Orientation', true)}</tbody></table></div>`;
 
-      mouse('click', toolbarButton('save'));
+      observed[0]([{ addedNodes: [popup] } as unknown as MutationRecord], {} as MutationObserver);
 
-      expect(named(pageBreaks)).toEqual([
-        'uid=new|pdfPaperSize=A3',
-        'uid=new|pdfPaperSize=B4',
-        'uid=new|other=1',
-        'uid=new|pdfPaperSize=B4',
-      ]);
-    });
-
-    it('has the paper sizes written by Ctrl+S in the editor of a comment, which opens with the focus in it', async () => {
-      const pageBreaks = editor('uid=1');
-      pageBreaks[0].setAttribute('data-pdf-paper-size', 'A3');
-      const comment = document.createElement('iframe');
-      comment.className = 'polarion-rte-RichTextArea';
-      document.body.appendChild(comment);
-      pageBreaks[0].ownerDocument.defaultView!.dispatchEvent(new Event('blur'));
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      press(comment.contentWindow!, KEY_S, { ctrlKey: true });
-
-      expect(named(pageBreaks)).toEqual(['uid=new|pdfPaperSize=A3']);
-    });
-
-    it('has the page breaks renamed before Polarion handles the key, although Polarion listened first', () => {
-      const saved: string[] = [];
-      const frame = document.createElement('iframe') as HTMLIFrameElement & { __gwt_handler?: () => void };
-      frame.className = 'polarion-dle-RichTextArea';
-      document.body.appendChild(frame);
-      frame.contentDocument!.body.innerHTML = `<div class="polarion-dle-pageBreak" id="${PARAMS}uid=client1|pdfPaperSize=A3"></div>`;
-      const pageBreaks = Array.from(frame.contentDocument!.querySelectorAll<HTMLElement>('.polarion-dle-pageBreak'));
-      // What GWT does as soon as the editor is there, which is before the pointer goes over it
-      frame.__gwt_handler = () => saved.push(...named(pageBreaks));
-      frame.contentWindow!.addEventListener('keydown', frame.__gwt_handler, true);
-      mouse('mouseover', frame);
-
-      press(frame.contentWindow!, KEY_S, { ctrlKey: true });
-
-      expect(saved).toEqual(['uid=new|pdfPaperSize=A3']);
-    });
-
-    it('has page breaks numbered anew which an editor without this script gave the same uid', () => {
-      const pageBreaks = editor('uid=1|pdfPaperSize=A5', 'uid=1|pdfPaperSize=A3', 'uid=1');
-
-      mouse('click', toolbarButton('save'));
-
-      expect(named(pageBreaks)).toEqual(['uid=new|pdfPaperSize=A5', 'uid=new|pdfPaperSize=A3', 'uid=new']);
-    });
-
-    it.each([
-      ['no page break is added or changed', ['uid=1', 'uid=2|pdfPaperSize=A3']],
-      ['no page break has a paper size', ['uid=1', 'uid=client1']],
-      ['the paper size chosen is the one saved', ['uid=1', 'uid=2|pdfPaperSize=A3'], 'A3'],
-    ])('leaves the ids alone when %s', (_, params, size?: string) => {
-      const pageBreaks = editor(...params);
-      if (size) {
-        pageBreaks[1].setAttribute('data-pdf-paper-size', size);
-      }
-
-      mouse('click', toolbarButton('save'));
-
-      expect(paramsOf(pageBreaks)).toEqual(params);
-    });
-
-    it('is not what another button of the toolbar or another key does', () => {
-      const params = ['uid=1', 'uid=client1|pdfPaperSize=A3'];
-      const pageBreaks = editor(...params);
-
-      mouse('click', toolbarButton('undo'));
-      press(window, KEY_S);
-      press(window, KEY_A, { ctrlKey: true });
-      press(pageBreaks[0].ownerDocument.defaultView!, KEY_A, { ctrlKey: true });
-
-      expect(paramsOf(pageBreaks)).toEqual(params);
-    });
-
-    // Undo finds what it restores by its id
-    it.each<[string, (pageBreaks: HTMLElement[]) => void]>([
-      ['a click in the editor', ([first]) => mouse('mousedown', first)],
-      ['a key in the editor', ([first]) => press(first.ownerDocument.defaultView!, KEY_A)],
-      ['a button of the toolbar', () => mouse('mousedown', toolbarButton('undo'))],
-    ])('which did not take place gives the page breaks their ids back, at %s', (_, next) => {
-      const params = ['uid=1', 'uid=client1|pdfPaperSize=A3'];
-      const pageBreaks = editor(...params);
-      mouse('click', toolbarButton('save'));
-      expect(paramsOf(pageBreaks)).not.toEqual(params);
-
-      next(pageBreaks);
-
-      expect(paramsOf(pageBreaks)).toEqual(params);
+      expect(paperSizeRow(popup)).toBeNull();
+      expect(warn.mock.calls.length + consoleError.mock.calls.length).toBe(1);
+      warn.mockRestore();
     });
   });
 });

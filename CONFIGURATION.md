@@ -123,7 +123,7 @@ Alternatively (the pre-v13.5 way, deprecated, removed in v15.0.0), the "Export t
 
 A Classic Wiki page works the same way: open it, click "Expand Tools", and the button appears in the page's toolbar.
 
-The extension also adds **Paper Size** to the context menu of a page break in the document editor, next to Polarion's own **Orientation** (see [Paper size of a page break](USER_GUIDE.md#paper-size-of-a-page-break)). It needs no configuration and does not depend on the buttons selected on the **Appearance** page.
+The extension also adds **Paper Size** to the context menu of a page break in the document editor, next to Polarion's own **Orientation** (see [Paper size of a page break](USER_GUIDE.md#paper-size-of-a-page-break)). It needs no configuration and does not depend on the buttons selected on the **Appearance** page. It appears after a restart of Polarion. If it is still missing then, search the Polarion log for `PageBreakWeavingHook`.
 
 #### Removed in v14.0.0: the scriptInjection configuration
 

@@ -129,7 +129,8 @@ document, down to this page break. It does not carry over to the pages below it.
 
 The extension adds the menu item by itself, no configuration is needed. Polarion itself does not know about the paper
 size, so:
-* the paper size is stored in the page break, so it is saved with the document and kept when the page break is copied;
+* the paper size is stored in the page break, so it is saved with the document and kept when the page break is copied.
+  When the extension is removed, the next save of the document drops it;
 * a style package with custom CSS that defines its own named pages (`@page portA4`, `@page landA4`, ...) also needs
   the pages of the paper sizes its page breaks use, for example `@page landA3` and `.landA3 {page: landA3}`.
 

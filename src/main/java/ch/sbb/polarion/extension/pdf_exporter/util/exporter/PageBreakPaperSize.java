@@ -13,38 +13,20 @@ import static ch.sbb.polarion.extension.pdf_exporter.util.exporter.Constants.PAP
 /**
  * The paper size a page break of a Live Document asks for the section above it, as it asks for the orientation of that section.
  * <p>
- * Polarion keeps nothing of a page break but its id, its orientation and its class, so the paper size which the context menu
- * of a page break sets ({@code js/page-break-paper-size.js}) is a parameter of the page break's id, a wiki macro id:
- * {@code polarion_wiki macro name=page_break;params=uid=1|pdfPaperSize=A3}. Polarion keeps every parameter of it, those of a
- * copied page break too. {@link CustomPageBreakPart} passes it on as a mark next to the mark of the orientation,
- * {@code <!--PAPER_SIZE_ABOVE=A3-->}, which {@code HtmlProcessor} reads when it puts each section on its page.
+ * The context menu of a page break ({@code js/page-break-paper-size.js}) sets it as the attribute {@link #ATTRIBUTE}. Polarion drops
+ * an attribute it does not know, so {@code PageBreakPartWeaver} makes it keep this one. {@link CustomPageBreakPart} passes the paper size on
+ * as a mark next to the mark of the orientation, {@code <!--PAPER_SIZE_ABOVE=A3-->}, which {@code HtmlProcessor} reads when it puts each
+ * section on its page.
  */
 public final class PageBreakPaperSize {
 
-    /** The parameter of a page break's id which names the paper size of the section above it. */
-    public static final String PARAMETER = "pdfPaperSize";
+    /** The attribute of a page break which names the paper size of the section above it. */
+    public static final String ATTRIBUTE = "data-pdf-paper-size";
 
-    private static final String PARAMETERS = ";params=";
-    private static final String PARAMETER_SEPARATOR = "|";
     private static final String MARK_END = "-->";
 
     private PageBreakPaperSize() {
         // Utility class
-    }
-
-    /** The paper size the id of a page break names, or {@code null} when it names none, or one this extension does not know. */
-    public static @Nullable PaperSize ofPageBreak(@Nullable String pageBreakId) {
-        int start = pageBreakId != null ? pageBreakId.indexOf(PARAMETERS) : -1;
-        if (start < 0) {
-            return null;
-        }
-        String prefix = PARAMETER + "=";
-        for (String parameter : pageBreakId.substring(start + PARAMETERS.length()).split("\\" + PARAMETER_SEPARATOR)) {
-            if (parameter.startsWith(prefix)) {
-                return named(parameter.substring(prefix.length()));
-            }
-        }
-        return null;
     }
 
     /** The mark a page break leaves for the paper size of the section above it. */
@@ -74,7 +56,8 @@ public final class PageBreakPaperSize {
         return isMark(comment) ? named(comment.getData().substring(PAPER_SIZE_ABOVE.length())) : null;
     }
 
-    private static @Nullable PaperSize named(@NotNull String name) {
+    /** The paper size of that name, or {@code null} when there is no name, or one this extension does not know. */
+    public static @Nullable PaperSize named(@Nullable String name) {
         // Not PaperSize.fromString, which answers a name it does not know with an HTTP error of a REST call
         return Arrays.stream(PaperSize.values()).filter(paperSize -> paperSize.name().equals(name)).findFirst().orElse(null);
     }

@@ -57,17 +57,17 @@ class CustomPageBreakPartTest {
 
     @ParameterizedTest
     @CsvSource({
-            "false, polarion_wiki macro name=page_break;params=uid=1, <!--PAGE_BREAK--><!--PORTRAIT_ABOVE-->",
-            "true, polarion_wiki macro name=page_break;params=uid=1, <!--PAGE_BREAK--><!--LANDSCAPE_ABOVE-->",
-            "false, polarion_wiki macro name=page_break;params=uid=1|pdfPaperSize=A3, <!--PAGE_BREAK--><!--PORTRAIT_ABOVE--><!--PAPER_SIZE_ABOVE=A3-->",
-            "true, polarion_wiki macro name=page_break;params=uid=2|pdfPaperSize=LEDGER, <!--PAGE_BREAK--><!--LANDSCAPE_ABOVE--><!--PAPER_SIZE_ABOVE=LEDGER-->",
-            "false, polarion_wiki macro name=page_break;params=uid=1|pdfPaperSize=A0, <!--PAGE_BREAK--><!--PORTRAIT_ABOVE-->"
+            "false, , <!--PAGE_BREAK--><!--PORTRAIT_ABOVE-->",
+            "true, , <!--PAGE_BREAK--><!--LANDSCAPE_ABOVE-->",
+            "false, A3, <!--PAGE_BREAK--><!--PORTRAIT_ABOVE--><!--PAPER_SIZE_ABOVE=A3-->",
+            "true, LEDGER, <!--PAGE_BREAK--><!--LANDSCAPE_ABOVE--><!--PAPER_SIZE_ABOVE=LEDGER-->",
+            "false, A0, <!--PAGE_BREAK--><!--PORTRAIT_ABOVE-->"
     })
     @SuppressWarnings("unused")
-    void marksTheOrientationAndThePaperSizeOfTheSectionAbove(boolean landscape, String id, String expectedMarks) {
+    void marksTheOrientationAndThePaperSizeOfTheSectionAbove(boolean landscape, String paperSize, String expectedMarks) {
         PageBreakPart originalPart = mock(PageBreakPart.class, RETURNS_DEEP_STUBS);
         when(originalPart.getElement().getAttribute().byName("data-is-landscape")).thenReturn(String.valueOf(landscape));
-        when(originalPart.getElement().getId()).thenReturn(id);
+        when(originalPart.getElement().getAttribute().byName("data-pdf-paper-size")).thenReturn(paperSize);
 
         try (MockedConstruction<PartIdGeneratorImpl> ignored = mockConstruction(PartIdGeneratorImpl.class)) {
             assertEquals(expectedMarks, new CustomPageBreakPart(originalPart).marks());
